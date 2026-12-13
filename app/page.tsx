@@ -1,0 +1,196 @@
+"use client";
+import { useMemo, useState } from "react";
+import { DEMO_COURSES, type Course } from "@/lib/courses";
+
+type View = "catalogue" | "hours" | "about";
+type Filter = "all" | "live" | "on-demand" | "professionalism";
+interface Registration { slug: string; name: string; email: string; firm: string; completed: boolean }
+
+const TARGET = 12, PROF_TARGET = 3;
+// Demo starting point so My Hours tells a story (placeholder data).
+const SEED_COMPLETED = [
+  { title: "Trust Accounting Basics in LEAP", hours: 1.5, prof: 1.5 },
+  { title: "Conveyancing with Closer in LEAP", hours: 2, prof: 0 },
+  { title: "Family Law Forms & Document Automation", hours: 1.5, prof: 0 },
+];
+
+export default function Home() {
+  const [view, setView] = useState<View>("catalogue");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [regs, setRegs] = useState<Registration[]>([]);
+  const [active, setActive] = useState<Course | null>(null);
+  const [form, setForm] = useState({ name: "", email: "", firm: "", lso: "" });
+  const [done, setDone] = useState<string | null>(null);
+
+  const courses = useMemo(() => DEMO_COURSES.filter(c =>
+    filter === "all" ? true : filter === "professionalism" ? c.professionalismHours > 0 : c.format === filter), [filter]);
+  const registered = (slug: string) => regs.some(r => r.slug === slug);
+  const completedHours = SEED_COMPLETED.reduce((s, c) => s + c.hours, 0)
+    + regs.filter(r => r.completed).reduce((s, r) => s + (DEMO_COURSES.find(c => c.slug === r.slug)?.hours ?? 0), 0);
+  const profHours = SEED_COMPLETED.reduce((s, c) => s + c.prof, 0)
+    + regs.filter(r => r.completed).reduce((s, r) => s + (DEMO_COURSES.find(c => c.slug === r.slug)?.professionalismHours ?? 0), 0);
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault(); if (!active) return;
+    setRegs([...regs, { slug: active.slug, name: form.name, email: form.email, firm: form.firm, completed: false }]);
+    setDone(active.title); setActive(null);
+  }
+  function certificate(title: string, hours: number) {
+    const text = `LEAP CPD Training Hub — Demo Certificate\n\nThis certifies completion of:\n${title}\n${hours} CPD hour(s)\n\nDemo certificate only — not an official LEAP or Law Society of Ontario document.`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = "leap-cpd-demo-certificate.txt"; a.click(); URL.revokeObjectURL(a.href);
+  }
+  const nav = (v: View, label: string) => (
+    <button key={v} onClick={() => setView(v)} aria-current={view === v ? "page" : undefined}
+      className={`rounded-full px-4 py-2 text-sm font-semibold ${view === v ? "bg-[var(--color-gold)] text-[#0a1f44]" : "text-white hover:bg-white/10"}`}>{label}</button>
+  );
+
+  return (
+    <div className="min-h-screen">
+      <header className="bg-[var(--color-navy)] text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+          <div className="mr-auto">
+            <p className="text-lg font-extrabold tracking-wide">LEAP <span className="text-[var(--color-gold)]">CPD Training Hub</span></p>
+            <p className="text-xs text-white/70">Demo concept for LEAP Legal Software — placeholder content</p>
+          </div>
+          <nav aria-label="Primary" className="flex flex-wrap gap-1">
+            {nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("about", "About this idea")}
+            <a className="rounded-full px-4 py-2 text-sm font-semibold text-white hover:bg-white/10" href="https://www.leaplegalsoftware.com/ca/" target="_blank" rel="noreferrer">LEAP Canada ↗</a>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8">
+        {done && view === "catalogue" && (
+          <div role="status" className="mb-6 rounded-xl border border-green-700 bg-green-50 p-4 text-green-900">
+            <strong>You&apos;re registered</strong> for {done}. Demo only — nothing was sent or saved.
+            <button className="ml-3 font-semibold underline" onClick={() => { setView("hours"); setDone(null); }}>See it in My Hours</button>
+          </div>
+        )}
+
+        {view === "catalogue" && <>
+          <section className="mb-8 rounded-2xl bg-[var(--color-navy2)] p-6 text-white sm:p-10">
+            <h1 className="max-w-2xl text-3xl font-extrabold sm:text-4xl">Training that counts toward your CPD — and toward better practice.</h1>
+            <p className="mt-3 max-w-2xl text-white/85">LEAP&apos;s Initial Training Program is approved by the Law Society of Ontario for 3 Professionalism Hours. Register in minutes, track your hours, download your certificate.</p>
+          </section>
+          <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filter courses">
+            {([["all","All courses"],["live","Live"],["on-demand","On-demand"],["professionalism","Professionalism hours"]] as [Filter,string][]).map(([f,label]) => (
+              <button key={f} onClick={() => setFilter(f)} aria-pressed={filter===f}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold ${filter===f ? "border-[var(--color-navy)] bg-[var(--color-navy)] text-white" : "border-slate-300 bg-white"}`}>{label}</button>
+            ))}
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map(c => (
+              <article key={c.slug} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm ${c.flagship ? "border-[var(--color-gold)] ring-2 ring-[var(--color-gold)]/40" : "border-slate-200"}`}>
+                {c.flagship && <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#8a6d00]">★ Flagship · LSO-approved</p>}
+                <h2 className="text-lg font-bold">{c.title}</h2>
+                <p className="mt-2 flex-1 text-sm text-slate-600">{c.excerpt}</p>
+                <dl className="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                  <div><dt className="font-semibold">Hours</dt><dd>{c.hours} CPD{c.professionalismHours ? ` (${c.professionalismHours} professionalism)` : ""}</dd></div>
+                  <div><dt className="font-semibold">Format</dt><dd>{c.format === "live" ? "Live webinar" : "On-demand"}</dd></div>
+                  <div><dt className="font-semibold">When</dt><dd>{c.date}</dd></div>
+                  <div><dt className="font-semibold">Practice area</dt><dd>{c.practiceArea}</dd></div>
+                </dl>
+                <button disabled={registered(c.slug)} onClick={() => { setActive(c); setDone(null); }}
+                  className="mt-5 rounded-lg bg-[var(--color-navy)] px-4 py-2.5 font-semibold text-white disabled:bg-green-700">
+                  {registered(c.slug) ? "✓ Registered" : "Register"}</button>
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-slate-500">Demo catalogue: course dates and hours are placeholders, except the Initial Training Program&apos;s LSO approval as stated on leaplegalsoftware.com/ca.</p>
+        </>}
+
+        {view === "hours" && <>
+          <h1 className="text-3xl font-extrabold">My Hours</h1>
+          <p className="mt-1 text-slate-600">Ontario CPD target: {TARGET} hours a year, including {PROF_TARGET} professionalism hours. Demo data.</p>
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            <div className="rounded-2xl border bg-white p-6 text-center shadow-sm">
+              <p className="text-5xl font-extrabold text-[var(--color-navy)]">{completedHours}<span className="text-xl text-slate-400">/{TARGET}</span></p>
+              <p className="mt-1 text-sm font-semibold">Total CPD hours</p>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={completedHours} aria-valuemin={0} aria-valuemax={TARGET} aria-label="Total CPD progress">
+                <div className="h-full bg-[var(--color-gold)]" style={{ width: `${Math.min(100, completedHours/TARGET*100)}%` }} /></div>
+            </div>
+            <div className="rounded-2xl border bg-white p-6 shadow-sm md:col-span-2">
+              <h2 className="font-bold">Breakdown</h2>
+              {[["Professionalism", profHours, PROF_TARGET], ["Substantive", completedHours - profHours, TARGET - PROF_TARGET]].map(([label, val, max]) => (
+                <div key={label as string} className="mt-4">
+                  <div className="flex justify-between text-sm"><span>{label}</span><span>{val} / {max} hrs</span></div>
+                  <div className="mt-1 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={val as number} aria-valuemin={0} aria-valuemax={max as number} aria-label={`${label} progress`}>
+                    <div className="h-full bg-[var(--color-navy)]" style={{ width: `${Math.min(100, (val as number)/(max as number)*100)}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <h2 className="mt-8 text-xl font-bold">Upcoming registrations</h2>
+          {regs.filter(r => !r.completed).length === 0
+            ? <p className="mt-2 text-slate-600">None yet — register from the catalogue.</p>
+            : <ul className="mt-3 space-y-3">{regs.filter(r => !r.completed).map(r => { const c = DEMO_COURSES.find(x => x.slug === r.slug)!; return (
+              <li key={r.slug} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 shadow-sm">
+                <span className="mr-auto"><strong>{c.title}</strong><span className="block text-sm text-slate-500">{c.date} · {c.hours} hrs · {r.name}, {r.firm}</span></span>
+                <button className="rounded-lg bg-[var(--color-navy)] px-4 py-2 text-sm font-semibold text-white"
+                  onClick={() => setRegs(regs.map(x => x.slug === r.slug ? { ...x, completed: true } : x))}>Simulate completion</button>
+              </li>); })}</ul>}
+          <h2 className="mt-8 text-xl font-bold">Completed &amp; certificates</h2>
+          <ul className="mt-3 space-y-3">
+            {SEED_COMPLETED.map(c => (
+              <li key={c.title} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 shadow-sm">
+                <span className="mr-auto"><strong>{c.title}</strong><span className="block text-sm text-slate-500">{c.hours} hrs{c.prof ? ` · ${c.prof} professionalism` : ""}</span></span>
+                <button className="rounded-lg border border-[var(--color-navy)] px-4 py-2 text-sm font-semibold" onClick={() => certificate(c.title, c.hours)}>Download certificate</button>
+              </li>))}
+            {regs.filter(r => r.completed).map(r => { const c = DEMO_COURSES.find(x => x.slug === r.slug)!; return (
+              <li key={r.slug} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 shadow-sm">
+                <span className="mr-auto"><strong>{c.title}</strong><span className="block text-sm text-slate-500">{c.hours} hrs</span></span>
+                <button className="rounded-lg border border-[var(--color-navy)] px-4 py-2 text-sm font-semibold" onClick={() => certificate(c.title, c.hours)}>Download certificate</button>
+              </li>); })}
+          </ul>
+        </>}
+
+        {view === "about" && <div className="max-w-3xl">
+          <h1 className="text-3xl font-extrabold">About this idea</h1>
+          <p className="mt-3 text-lg">LEAP already has Law Society-approved training. A CPD hub — catalogue, registration, hours tracking, certificates — turns that training into a lead generator: every lawyer who registers is a prospect.</p>
+          <h2 className="mt-8 text-xl font-bold">Why it works for LEAP</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            <li><strong>Lead generation:</strong> CPD is mandatory, so demand is built in. Registration captures name, work email, firm and practice area — a scored, segmented lead for Marketing.</li>
+            <li><strong>Retention:</strong> hours tracking and certificates give existing customers a reason to come back every year.</li>
+            <li><strong>Content engine:</strong> every course is a campaign — landing page, emails, social — feeding the marketing funnel year-round.</li>
+            <li><strong>Editable without developers:</strong> courses live in a headless CMS (WordPress or Sanity); Marketing updates dates and copy, the page updates itself.</li>
+          </ul>
+          <h2 className="mt-8 text-xl font-bold">What I&apos;d measure</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            <li>Registrations and catalogue → registration conversion (GA4/GTM events on view, start, submit)</li>
+            <li>Practice-area and firm-size mix of registrants</li>
+            <li>Completion rate and certificate downloads</li>
+            <li>Registrant → demo → customer conversion</li>
+          </ul>
+          <h2 className="mt-8 text-xl font-bold">Explain it in 30 seconds</h2>
+          <blockquote className="mt-3 rounded-xl border-l-4 border-[var(--color-gold)] bg-white p-5 italic">
+            “LEAP&apos;s Initial Training Program is already approved for 3 Professionalism Hours. I built a CPD hub around it: catalogue, registration, hours tracking, certificates. Lawyers must earn CPD every year, so every registration is a qualified lead — training stops being a support cost and becomes pipeline.”
+          </blockquote>
+          <p className="mt-3 text-sm text-slate-600">Show the catalogue, register for a course, flip to My Hours, close. Demo content only — dates and hours are placeholders.</p>
+        </div>}
+      </main>
+
+      {active && (
+        <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+          <form onSubmit={submit} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h2 id="reg-title" className="text-xl font-bold">Register — {active.title}</h2>
+            <p className="mt-1 text-sm text-slate-500">{active.date} · {active.hours} CPD hours. Demo form: nothing is sent or saved.</p>
+            {([["name","Full name","text",true],["email","Work email","email",true],["firm","Firm","text",true],["lso","LSO number (optional)","text",false]] as const).map(([key,label,type,req]) => (
+              <label key={key} className="mt-4 block text-sm font-semibold">{label}
+                <input required={req} type={type} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" /></label>
+            ))}
+            <div className="mt-6 flex gap-3">
+              <button type="submit" className="flex-1 rounded-lg bg-[var(--color-navy)] px-4 py-2.5 font-semibold text-white">Register</button>
+              <button type="button" onClick={() => setActive(null)} className="rounded-lg border px-4 py-2.5 font-semibold">Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+      <footer className="border-t bg-white py-6 text-center text-xs text-slate-500">
+        LEAP CPD Training Hub — independent demo concept. Not affiliated with LEAP Legal Software. Demo placeholders throughout.
+      </footer>
+    </div>
+  );
+}

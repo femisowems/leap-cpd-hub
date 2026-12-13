@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DEMO_COURSES, type Course } from "@/lib/courses";
 
 type View = "catalogue" | "hours" | "templates" | "about";
@@ -7,6 +7,81 @@ type Filter = "all" | "live" | "on-demand" | "professionalism";
 interface Registration { slug: string; name: string; email: string; firm: string; completed: boolean }
 
 const TARGET = 12, PROF_TARGET = 3;
+
+// The marketing invite template — the single source used by every
+// "✉ Email me more details" button (modal preview + mailto compose)
+// and by Template 1 in the Email Templates view. Demo only: the site
+// itself sends nothing; "Send this to my inbox" just opens the visitor's
+// own mail app with this template prefilled.
+const MARKETING_EMAIL_SUBJECT = "Earn your 3 Professionalism Hours — LEAP Initial Training is open";
+const MARKETING_EMAIL_BODY = `LEAP Canada · CPD Training Hub
+
+LSO-APPROVED · 3 PROFESSIONALISM HOURS
+
+Work smarter, not harder.
+Your CPD hours, handled.
+
+Hi Femi — LEAP's Initial Training Program is approved by the Law Society of Ontario for 3 Professionalism Hours, and the next live session is open for registration.
+
+Session details
+- Next live session — demo date, 12:00–3:00 PM ET
+- Live webinar + on-demand — attend live for Q&A, or watch anytime
+- Certificate included — hours tracked toward Ontario's 12-hour target
+
+What you'll cover
+- Running your practice in one synchronized system — matters, documents, accounting
+- Automated court forms across common areas of law
+- Legal AI in LEAP: Matter AI and AI prompt templates for drafting
+
+Register now: https://leap-cpd-hub.vercel.app
+
+Takes 60 seconds. Can't make it live? Register anyway — we'll send the recording and your certificate still counts on completion.
+
+—
+LEAP Canada · 20 Bay Street, Toronto
+Demo email built by Femi Sowemimo for my interview at LEAP (https://www.leaplegalsoftware.com/). Not sent to any list.
+Unsubscribe · Manage preferences · View in browser`;
+const marketingMailto = () =>
+  `mailto:femi.starterdev@gmail.com?subject=${encodeURIComponent(MARKETING_EMAIL_SUBJECT)}&body=${encodeURIComponent(MARKETING_EMAIL_BODY)}`;
+
+function MarketingEmailTemplate({ onRegister }: { onRegister?: () => void }) {
+  return (
+    <div data-template="marketing-invite" className="overflow-hidden rounded-xl border border-[#e8ecf5] bg-white text-left">
+      <div className="flex items-center gap-2.5 px-6 pt-5">
+        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-md bg-[#112B65] text-lg font-black text-[#F06E20]">↗</span>
+        <span className="text-2xl font-black tracking-wide text-[#F06E20]">LEAP</span>
+        <span className="ml-auto text-[10px] font-bold uppercase tracking-[0.16em] text-[#5a6b8c]">CPD Training Hub</span>
+      </div>
+      <div className="px-6 pt-4">
+        <span className="inline-block rounded-full bg-[#FFF1E8] px-2.5 py-1 text-xs font-bold text-[#c24e0a]">LSO-APPROVED · 3 PROFESSIONALISM HOURS</span>
+        <h3 className="mt-3 text-2xl font-extrabold leading-tight text-[#112B65]">Work smarter, not harder.<br />Your CPD hours, handled.</h3>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-[#33456e]">Hi Femi — LEAP&apos;s Initial Training Program is approved by the Law Society of Ontario for <strong>3 Professionalism Hours</strong>, and the next live session is open for registration.</p>
+      </div>
+      <div className="mx-6 mt-5 rounded-xl border border-[#dbe4f5] bg-[#f4f7fd] px-4 py-3 text-sm leading-7 text-[#112B65]">
+        <p>📅 <strong>Next live session</strong> — demo date, 12:00–3:00 PM ET</p>
+        <p>💻 <strong>Live webinar + on-demand</strong> — attend live for Q&amp;A, or watch anytime</p>
+        <p>🏅 <strong>Certificate included</strong> — hours tracked toward Ontario&apos;s 12-hour target</p>
+      </div>
+      <div className="px-6 pb-6 pt-4 text-[15px] leading-relaxed text-[#33456e]">
+        <p className="font-bold text-[#112B65]">What you&apos;ll cover</p>
+        <ul className="mb-5 mt-1 list-disc pl-5">
+          <li>Running your practice in one synchronized system — matters, documents, accounting</li>
+          <li>Automated court forms across common areas of law</li>
+          <li>Legal AI in LEAP: Matter AI and AI prompt templates for drafting</li>
+        </ul>
+        {onRegister
+          ? <button type="button" onClick={onRegister} className="inline-block rounded-md bg-[#F06E20] px-6 py-3 font-extrabold tracking-wide text-white hover:bg-[#d95f14]">REGISTER NOW →</button>
+          : <a href="https://leap-cpd-hub.vercel.app" className="inline-block rounded-md bg-[#F06E20] px-6 py-3 font-extrabold tracking-wide text-white hover:bg-[#d95f14]">REGISTER NOW →</a>}
+        <p className="mt-3 text-[13px] text-[#5a6b8c]">Takes 60 seconds. Can&apos;t make it live? Register anyway — we&apos;ll send the recording and your certificate still counts on completion.</p>
+      </div>
+      <div className="bg-[#112B65] px-6 py-4 text-xs leading-6 text-[#cdd8ee]">
+        <p><strong className="text-white">LEAP Canada</strong> · 20 Bay Street, Toronto</p>
+        <p>Demo email built by Femi Sowemimo for my interview at <a href="https://www.leaplegalsoftware.com/" target="_blank" rel="noopener noreferrer" className="text-[#F06E20] underline">LEAP</a>. Not sent to any list.</p>
+        <p>Unsubscribe · Manage preferences · View in browser</p>
+      </div>
+    </div>
+  );
+}
 // Demo starting point so My Hours tells a story (placeholder data).
 const SEED_COMPLETED = [
   { title: "Trust Accounting Basics in LEAP", hours: 1.5, prof: 1.5 },
@@ -21,6 +96,13 @@ export default function Home() {
   const [active, setActive] = useState<Course | null>(null);
   const [form, setForm] = useState({ name: "", email: "", firm: "", lso: "" });
   const [done, setDone] = useState<string | null>(null);
+  const [emailTopic, setEmailTopic] = useState<string | null>(null);
+  useEffect(() => {
+    if (!emailTopic) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setEmailTopic(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [emailTopic]);
 
   const courses = useMemo(() => DEMO_COURSES.filter(c =>
     filter === "all" ? true : filter === "professionalism" ? c.professionalismHours > 0 : c.format === filter), [filter]);
@@ -41,10 +123,12 @@ export default function Home() {
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     a.download = "leap-cpd-demo-certificate.txt"; a.click(); URL.revokeObjectURL(a.href);
   }
-  const mailto = (topic: string) =>
-    `mailto:femi.starterdev@gmail.com?subject=${encodeURIComponent(`More details: ${topic}`)}&body=${encodeURIComponent(`Hi Femi,\n\nPlease send me more details about ${topic} from the LEAP CPD Training Hub demo.\n\nThanks!`)}`;
+  // Every "Email me more details" button opens the marketing template
+  // preview modal; sending is a mailto compose from the visitor's own
+  // mail app — the site sends nothing itself.
   const emailBtn = (topic: string, cls = "") => (
-    <a href={mailto(topic)} className={`inline-block rounded-lg border-2 border-[var(--color-orange)] px-4 py-2.5 text-center font-semibold text-[#c24e08] hover:bg-[#FFF1E8] ${cls}`}>✉ Email me more details</a>
+    <button type="button" data-email-details={topic} onClick={() => setEmailTopic(topic)}
+      className={`inline-block rounded-lg border-2 border-[var(--color-orange)] px-4 py-2.5 text-center font-semibold text-[#c24e08] hover:bg-[#FFF1E8] ${cls}`}>✉ Email me more details</button>
   );
   const nav = (v: View, label: string) => (
     <button key={v} onClick={() => setView(v)} aria-current={view === v ? "page" : undefined}
@@ -161,17 +245,15 @@ export default function Home() {
           <article className="mt-6 overflow-hidden rounded-2xl border bg-white shadow-sm">
             <div className="bg-[var(--color-navy)] px-6 py-4 text-white">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-orange)]">Template 1 · Marketing invite</p>
-              <p className="mt-1 font-extrabold"><span className="text-[var(--color-orange)]">LEAP</span> CPD Training Hub</p>
+              <p className="mt-1 text-sm text-white/85">Subject: {MARKETING_EMAIL_SUBJECT}</p>
+              <p className="text-sm text-white/70">From: LEAP Canada &lt;events@leaplegalsoftware.com&gt; (demo)</p>
             </div>
             <div className="p-6">
-              <p className="text-sm text-slate-500">Subject: Earn your Professionalism Hours with LEAP — Initial Training Program</p>
-              <h2 className="mt-3 text-xl font-bold">Training that counts toward your CPD</h2>
-              <p className="mt-2 text-slate-700">Hi {"{{firstName}}"}, LEAP&apos;s Initial Training Program is approved by the Law Society of Ontario for 3 Professionalism Hours. Browse the catalogue, register in minutes, and track your hours toward Ontario&apos;s 12-hour target.</p>
+              <MarketingEmailTemplate onRegister={() => setView("catalogue")} />
               <div className="mt-5 flex flex-wrap gap-3">
-                <button className="rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white" onClick={() => setView("catalogue")}>Browse courses</button>
                 {emailBtn("the Initial Training Program session")}
               </div>
-              <p className="mt-4 text-xs text-slate-500">Demo template — not sent. Placeholder content.</p>
+              <p className="mt-4 text-xs text-slate-500">Demo template — not sent. This is the exact template every “✉ Email me more details” button opens; sending composes it in your own mail app via mailto.</p>
             </div>
           </article>
 
@@ -233,6 +315,32 @@ export default function Home() {
               <button type="button" onClick={() => setActive(null)} className="rounded-lg border px-4 py-2.5 font-semibold">Cancel</button>
             </div>
           </form>
+        </div>
+      )}
+      {emailTopic && (
+        <div className="fixed inset-0 z-20 flex items-end justify-center overflow-y-auto bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="email-template-title"
+          onClick={() => setEmailTopic(null)}>
+          <div className="my-auto w-full max-w-xl rounded-2xl bg-white p-5 shadow-xl sm:p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex items-start gap-3">
+              <div className="mr-auto">
+                <h2 id="email-template-title" className="text-lg font-bold text-[#112B65]">✉ Email me more details</h2>
+                <p className="mt-0.5 text-sm text-slate-500">More details about {emailTopic} — here&apos;s the marketing email template. Demo only: this site sends nothing.</p>
+              </div>
+              <button type="button" autoFocus onClick={() => setEmailTopic(null)} aria-label="Close email template preview"
+                className="rounded-full border px-3 py-1.5 text-sm font-semibold">✕</button>
+            </div>
+            <p className="mt-4 text-sm text-slate-600"><strong>Subject:</strong> {MARKETING_EMAIL_SUBJECT}</p>
+            <p className="text-sm text-slate-600"><strong>From:</strong> LEAP Canada &lt;events@leaplegalsoftware.com&gt; (demo)</p>
+            <div className="mt-3 max-h-[55vh] overflow-y-auto">
+              <MarketingEmailTemplate onRegister={() => { setEmailTopic(null); setView("catalogue"); }} />
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={marketingMailto()} data-send-template="marketing-invite"
+                className="flex-1 rounded-lg bg-[var(--color-orange)] px-4 py-3 text-center font-extrabold tracking-wide text-white hover:bg-[#d95f14]">Send this to my inbox</a>
+              <button type="button" onClick={() => setEmailTopic(null)} className="rounded-lg border px-4 py-3 font-semibold">Close</button>
+            </div>
+            <p className="mt-3 text-xs text-slate-500">“Send this to my inbox” opens your own mail app with the template above prefilled (subject + full text) — no backend sending, nothing is sent by this site.</p>
+          </div>
         </div>
       )}
       <footer className="border-t bg-white py-6 text-center text-xs text-slate-500">

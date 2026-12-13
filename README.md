@@ -22,6 +22,13 @@ registrant is a scored, segmented prospect for Marketing.
 - **My Hours** — progress toward Ontario's 12-hour CPD target (3 professionalism),
   upcoming registrations, simulate-completion, demo certificate download
 - **About this idea** — rationale, measurement plan (GA4/GTM), 30-second script
+- **Email Templates** — marketing invite + post-signup confirmation in LEAP
+  navy `#112B65` / orange `#F06E20`. Every “✉ Email me more details” button
+  (hero, course cards, registration success, templates view) opens the
+  marketing invite template (“Earn your 3 Professionalism Hours — LEAP
+  Initial Training is open”) in a preview modal; “Send this to my inbox”
+  composes it via `mailto:` (prefilled subject + full template text) in the
+  visitor's own mail app. No backend/SES sending — the site sends nothing
 
 ## Architecture
 

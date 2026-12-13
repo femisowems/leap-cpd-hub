@@ -12,6 +12,9 @@ registrant is a scored, segmented prospect for Marketing.
 
 ## What's here
 
+- **Landing page** — hero (“Work smarter, not harder. Your CPD hours,
+  handled.”), LSO-approved trust badge, benefits, featured Initial
+  Training Program, how-it-works, Email me more details CTA
 - **Catalogue** — flagship Initial Training Program plus five courses,
   with Live / On-demand / Professionalism-hours filters
 - **Registration** — name, work email, firm, optional LSO number.

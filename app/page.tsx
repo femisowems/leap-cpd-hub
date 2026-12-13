@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEMO_COURSES, type Course } from "@/lib/courses";
 
-type View = "catalogue" | "hours" | "templates" | "about";
+type View = "home" | "catalogue" | "hours" | "templates" | "about";
 type Filter = "all" | "live" | "on-demand" | "professionalism";
 interface Registration { slug: string; name: string; email: string; firm: string; completed: boolean }
 
@@ -90,7 +90,7 @@ const SEED_COMPLETED = [
 ];
 
 export default function Home() {
-  const [view, setView] = useState<View>("catalogue");
+  const [view, setView] = useState<View>("home");
   const [filter, setFilter] = useState<Filter>("all");
   const [regs, setRegs] = useState<Registration[]>([]);
   const [active, setActive] = useState<Course | null>(null);
@@ -144,20 +144,91 @@ export default function Home() {
             <p className="text-xs text-white/70">Professional development for Canadian legal professionals</p>
           </div>
           <nav aria-label="Primary" className="flex flex-wrap gap-1">
-            {nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("templates", "Email Templates")}{nav("about", "About this idea")}
+            {nav("home", "Home")}{nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("templates", "Email Templates")}{nav("about", "About this idea")}
             <a className="rounded-full px-4 py-2 text-sm font-semibold text-white hover:bg-white/10" href="https://www.leaplegalsoftware.com/ca/" target="_blank" rel="noreferrer">LEAP Canada ↗</a>
           </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
-        {done && view === "catalogue" && (
+        {done && (view === "home" || view === "catalogue") && (
           <div role="status" className="mb-6 rounded-xl border border-green-700 bg-green-50 p-4 text-green-900">
             <strong>You&apos;re registered</strong> for {done}. A confirmation email is on its way to your inbox.
             <button className="ml-3 font-semibold underline" onClick={() => { setView("hours"); setDone(null); }}>See it in My Hours</button>
             <span className="ml-3">{emailBtn(done)}</span>
           </div>
         )}
+
+        {view === "home" && <>
+          {/* Landing page */}
+          <section aria-labelledby="hero-heading" className="overflow-hidden rounded-3xl bg-[var(--color-navy)] text-white">
+            <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+              <div>
+                <p className="inline-block rounded-full bg-[#FFF1E8] px-3 py-1 text-xs font-bold tracking-wide text-[#c24e0a]">✓ LSO-APPROVED · 3 PROFESSIONALISM HOURS</p>
+                <h1 id="hero-heading" className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">Work smarter, not harder.<br /><span className="text-[var(--color-orange)]">Your CPD hours, handled.</span></h1>
+                <p className="mt-4 max-w-xl text-lg text-white/85">The LEAP CPD Training Hub brings catalogue, registration, hours tracking and certificates into one place — so Canadian legal professionals earn their CPD while getting more from LEAP.</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button type="button" onClick={() => setView("catalogue")} className="inline-block rounded-lg bg-[var(--color-orange)] px-6 py-3 font-extrabold tracking-wide text-white hover:bg-[#d95f14]">Browse courses →</button>
+                  {emailBtn("the LEAP CPD Training Hub", "bg-white")}
+                </div>
+                <p className="mt-4 text-sm text-white/70">Live webinar + on-demand · Certificate on completion · Hours tracked toward Ontario&apos;s 12-hour target</p>
+              </div>
+              <div className="rounded-2xl bg-white p-6 text-[var(--color-navy)] shadow-lg">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#c24e08]">★ Featured program</p>
+                <h2 className="mt-2 text-xl font-extrabold">LEAP Initial Training Program</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Get productive in LEAP fast: matters, documents, billing and trust accounting in one guided program.</p>
+                <dl className="mt-4 space-y-2 text-sm">
+                  <div className="flex justify-between border-b border-slate-100 pb-2"><dt className="font-semibold">Credit</dt><dd>3 Professionalism Hours</dd></div>
+                  <div className="flex justify-between border-b border-slate-100 pb-2"><dt className="font-semibold">Approved by</dt><dd>Law Society of Ontario</dd></div>
+                  <div className="flex justify-between border-b border-slate-100 pb-2"><dt className="font-semibold">Format</dt><dd>Live webinar + recording</dd></div>
+                  <div className="flex justify-between"><dt className="font-semibold">Next session</dt><dd>Jan 2027</dd></div>
+                </dl>
+                {(() => { const flagship = DEMO_COURSES.find(c => c.flagship) ?? DEMO_COURSES[0]; return (
+                  <button disabled={registered(flagship.slug)} onClick={() => { setActive(flagship); setDone(null); }}
+                    className="mt-5 w-full rounded-lg bg-[var(--color-orange)] px-4 py-3 font-extrabold tracking-wide text-white hover:bg-[#d95f14] disabled:bg-green-700">
+                    {registered(flagship.slug) ? "✓ Registered" : "REGISTER NOW →"}</button>); })()}
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="benefits-heading" className="mt-10">
+            <h2 id="benefits-heading" className="text-2xl font-extrabold">Everything your CPD needs, in one hub</h2>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["📚 Course catalogue", "Live and on-demand training across practice areas — accounting, legal AI, estates, conveyancing, family law."],
+                ["🎟️ Registration in minutes", "One short form, instant confirmation email, reminder before the session, recording after."],
+                ["📊 Hours tracking", "Professionalism and substantive hours counted toward Ontario's 12-hour annual target, always up to date."],
+                ["🏅 Certificates", "Download your certificate the moment you complete a course — ready for your CPD records."],
+              ].map(([title, body]) => (
+                <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h3 className="font-bold">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{body}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="how-heading" className="mt-10 rounded-3xl border border-[#dbe4f5] bg-white p-6 shadow-sm sm:p-8">
+            <h2 id="how-heading" className="text-2xl font-extrabold">How it works</h2>
+            <ol className="mt-5 grid gap-6 md:grid-cols-3">
+              {[
+                ["1 · Register", "Pick a course and register in about 60 seconds. Confirmation lands in your inbox right away."],
+                ["2 · Attend or watch", "Join the live webinar for Q&A, or complete on-demand whenever it suits your practice."],
+                ["3 · Track & certify", "Hours land in My Hours automatically; download your certificate for your records."],
+              ].map(([title, body]) => (
+                <li key={title}>
+                  <h3 className="font-extrabold text-[var(--color-orange)]">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => setView("catalogue")} className="inline-block rounded-lg bg-[var(--color-navy)] px-5 py-2.5 font-semibold text-white hover:bg-[var(--color-navy2)]">See the catalogue</button>
+              {emailBtn("the LEAP CPD Training Hub")}
+            </div>
+          </section>
+
+        </>}
 
         {view === "catalogue" && <>
           <section className="mb-8 rounded-2xl bg-[var(--color-navy2)] p-6 text-white sm:p-10">

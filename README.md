@@ -1,5 +1,18 @@
 # LEAP CPD Training Hub
 
+> **🌐 Live site:** https://leap-cpd-hub.vercel.app
+>
+> **💻 Repository:** https://github.com/femisowems/leap-cpd-hub
+>
+> **⚖️ LEAP Canada:** https://www.leaplegalsoftware.com/
+
+| | Link |
+|---|---|
+| Live site | [leap-cpd-hub.vercel.app](https://leap-cpd-hub.vercel.app) |
+| GitHub repo | [github.com/femisowems/leap-cpd-hub](https://github.com/femisowems/leap-cpd-hub) |
+| LEAP Canada | [leaplegalsoftware.com](https://www.leaplegalsoftware.com/) |
+| Vercel project | [vercel.com/ssowemims-projects/leap-cpd-hub](https://vercel.com/ssowemims-projects/leap-cpd-hub) |
+
 A CPD training hub for [LEAP Canada](https://www.leaplegalsoftware.com/):
 course catalogue, registration flow, hours tracking, certificates and
 marketing email templates — a product LEAP Marketing can run campaigns from.
@@ -54,6 +67,26 @@ from headless WordPress. Out of the box it serves bundled course data.
 
 The same pattern works with Sanity (GROQ instead of GraphQL) — only
 `lib/courses.ts` changes.
+
+## Deployment (Vercel)
+
+Production is live at **https://leap-cpd-hub.vercel.app**.
+
+The Vercel project is not yet connected to this GitHub repository, so
+pushes do not auto-deploy. To connect it (one-time, ~1 minute — the
+Vercel GitHub integration is already installed under the `femisowems`
+account):
+
+1. Go to https://vercel.com/ssowemims-projects/leap-cpd-hub/settings/git
+2. Under **Connected Git Repository**, click **Connect Git Repository**
+3. Choose **GitHub** → select **`femisowems/leap-cpd-hub`**
+   (if the repo doesn't appear, click "Adjust GitHub App Permissions" and
+   grant the Vercel GitHub App access to that repo under the `femisowems`
+   account, then return)
+4. Production branch: `main` → **Connect**
+
+After that, every push to `main` auto-deploys to production. Until then,
+deploys are done manually; README-only changes don't require a redeploy.
 
 ## Run it
 

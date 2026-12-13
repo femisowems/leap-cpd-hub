@@ -82,6 +82,41 @@ function MarketingEmailTemplate({ onRegister }: { onRegister?: () => void }) {
     </div>
   );
 }
+function ConfirmationEmailTemplate({ onViewHours, emailButton }: { onViewHours?: () => void; emailButton?: React.ReactNode }) {
+  return (
+    <div data-template="registration-confirmation" className="overflow-hidden rounded-xl border border-[#e8ecf5] bg-white text-left">
+      <div className="flex items-center gap-2.5 px-6 pt-5">
+        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-md bg-[#112B65] text-lg font-black text-[#F06E20]">↗</span>
+        <span className="text-2xl font-black tracking-wide text-[#F06E20]">LEAP</span>
+        <span className="ml-auto text-[10px] font-bold uppercase tracking-[0.16em] text-[#5a6b8c]">CPD Training Hub</span>
+      </div>
+      <div className="px-6 pt-4">
+        <span className="inline-block rounded-full bg-[#E6F4EA] px-2.5 py-1 text-xs font-bold text-[#137333]">✓ REGISTRATION CONFIRMED</span>
+        <h3 className="mt-3 text-2xl font-extrabold leading-tight text-[#112B65]">You&apos;re in, {"{{firstName}}"}.</h3>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-[#33456e]">Your seat for <strong>{"{{courseTitle}}"}</strong> ({"{{hours}}"} CPD hours, LSO-approved) is confirmed. Here&apos;s everything you need:</p>
+      </div>
+      <div className="mx-6 mt-5 rounded-xl border border-[#dbe4f5] bg-[#f4f7fd] px-4 py-3 text-sm leading-7 text-[#112B65]">
+        <p>📅 <strong>When:</strong> {"{{date}}"}, 12:00–3:00 PM ET</p>
+        <p>💻 <strong>Where:</strong> Live webinar — join link arrives 1 hour before</p>
+        <p>🏅 <strong>Hours:</strong> {"{{hours}}"} CPD hours, certificate on completion</p>
+        <p>🎟️ <strong>Registration:</strong> #LEAP-CPD-2026-0042</p>
+      </div>
+      <div className="px-6 pb-6 pt-4 text-[15px] leading-relaxed text-[#33456e]">
+        <p><strong className="text-[#112B65]">Before the session</strong> — add it to your calendar, and if anything changes you can reschedule or switch to on-demand anytime from My Hours.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" onClick={onViewHours} className="inline-block rounded-md bg-[#F06E20] px-6 py-3 font-extrabold tracking-wide text-white hover:bg-[#d95f14]">VIEW MY HOURS →</button>
+          {emailButton}
+        </div>
+        <p className="mt-4 text-[13px] text-[#5a6b8c]">We&apos;ll send a reminder the day before, the join link an hour before, and the recording + certificate after.</p>
+      </div>
+      <div className="bg-[#112B65] px-6 py-4 text-xs leading-6 text-[#cdd8ee]">
+        <p><strong className="text-white">LEAP Canada</strong> · 20 Bay Street, Toronto</p>
+        <p>Questions about your registration? Reply to this email or visit <a href="https://www.leaplegalsoftware.com/" target="_blank" rel="noopener noreferrer" className="text-[#F06E20] underline">LEAP</a>.</p>
+        <p>Manage preferences · View in browser</p>
+      </div>
+    </div>
+  );
+}
 // Demo starting point so My Hours tells a story (placeholder data).
 const SEED_COMPLETED = [
   { title: "Trust Accounting Basics in LEAP", hours: 1.5, prof: 1.5 },
@@ -279,8 +314,8 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-labelledby="cta-heading" className="bg-gradient-to-[120deg] from-[#112B65] to-[#0B1E4A] px-5 py-[clamp(52px,8vw,88px)] text-center text-white">
-            <h2 id="cta-heading" className="font-[Archivo,system-ui,sans-serif] text-[clamp(28px,4vw,42px)] font-extrabold">Your next CPD hour is one click away</h2>
+          <section aria-labelledby="cta-heading" style={{ background: "linear-gradient(120deg, #112B65 0%, #0B1E4A 100%)" }} className="w-full px-[clamp(18px,4vw,72px)] py-[clamp(52px,8vw,88px)] text-center text-white">
+            <h2 id="cta-heading" className="font-[Archivo,system-ui,sans-serif] text-[clamp(28px,4vw,42px)] font-extrabold text-white">Your next CPD hour is one click away</h2>
             <p className="mx-auto mt-3 max-w-[34em] leading-[1.65] text-[#C9D7F2]">Register for an upcoming session, or have the details sent to your inbox to read when it suits you.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3.5">
               <button type="button" onClick={() => setView("catalogue")} className="min-h-12 rounded-full border-2 border-[#F06E20] bg-[#F06E20] px-[22px] py-3 text-[15px] font-extrabold text-white hover:bg-[#D95A12]">Register for a session</button>
@@ -390,17 +425,12 @@ export default function Home() {
           <article className="mt-6 overflow-hidden rounded-2xl border bg-white shadow-sm">
             <div className="bg-[var(--color-navy)] px-6 py-4 text-white">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-orange)]">Template 2 · Post-signup confirmation</p>
-              <p className="mt-1 font-extrabold"><span className="text-[var(--color-orange)]">LEAP</span> CPD Training Hub</p>
+              <p className="mt-1 text-sm text-white/85">Subject: You&apos;re registered — {"{{courseTitle}}"}</p>
+              <p className="text-sm text-white/70">From: LEAP Canada &lt;events@leaplegalsoftware.com&gt;</p>
             </div>
             <div className="p-6">
-              <p className="text-sm text-slate-500">Subject: You&apos;re registered — {"{{courseTitle}}"}</p>
-              <h2 className="mt-3 text-xl font-bold">You&apos;re in, {"{{firstName}}"} ✓</h2>
-              <p className="mt-2 text-slate-700">Thanks for registering for {"{{courseTitle}}"} ({"{{date}}"}, {"{{hours}}"} CPD hours). We&apos;ll send a reminder before the session, and your certificate will be ready in My Hours after completion.</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button className="rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white" onClick={() => setView("hours")}>View My Hours</button>
-                {emailBtn("my CPD Hub registration")}
-              </div>
-              <p className="mt-4 text-xs text-slate-500">Sent automatically on registration, with a reminder before the session.</p>
+              <ConfirmationEmailTemplate onViewHours={() => setView("hours")} emailButton={emailBtn("my CPD Hub registration")} />
+              <p className="mt-4 text-xs text-slate-500">Sent automatically on registration, with a reminder the day before, the join link an hour before, and the recording + certificate after.</p>
             </div>
           </article>
         </div>}

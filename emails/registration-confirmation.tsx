@@ -26,7 +26,11 @@ export const subject = "You're registered — LEAP Initial Training";
 
 export interface RegistrationConfirmationProps {
   firstName?: string;
+  courseTitle?: string;
+  /** Merge tag {{date}} in the site template. */
   sessionDate?: string;
+  /** Merge tag {{hours}} in the site template. */
+  hours?: string;
   sessionTime?: string;
   registrationId?: string;
   myHoursUrl?: string;
@@ -35,9 +39,11 @@ export interface RegistrationConfirmationProps {
 
 export default function RegistrationConfirmation({
   firstName = "{{firstName}}",
-  sessionDate = "Thursday, January 15, 2027",
+  courseTitle = "{{courseTitle}}",
+  sessionDate = "{{date}}",
+  hours = "{{hours}}",
   sessionTime = "12:00–3:00 PM ET",
-  registrationId = "LEAP-CPD-2027-0001",
+  registrationId = "LEAP-CPD-2026-0042",
   myHoursUrl = SITE_URL,
   moreDetailsUrl = `mailto:events@leaplegalsoftware.com?subject=${encodeURIComponent(
     "More details please — LEAP Initial Training",
@@ -52,9 +58,8 @@ export default function RegistrationConfirmation({
 
       <Section style={{ padding: "14px 28px 0" }}>
         <Paragraph>
-          Your seat for <strong>LEAP Initial Training</strong> (3
-          Professionalism Hours, LSO-approved) is confirmed. Here&rsquo;s
-          everything you need:
+          Your seat for <strong>{courseTitle}</strong> ({hours} CPD hours,
+          LSO-approved) is confirmed. Here&rsquo;s everything you need:
         </Paragraph>
       </Section>
 
@@ -62,7 +67,7 @@ export default function RegistrationConfirmation({
         rows={[
           ["📅 When:", `${sessionDate}, ${sessionTime}`],
           ["💻 Where:", "Live webinar — join link arrives 1 hour before"],
-          ["🏅 Hours:", "3 Professionalism Hours, certificate on completion"],
+          ["🏅 Hours:", `${hours} CPD hours, certificate on completion`],
           ["🎟️ Registration:", `#${registrationId}`],
         ]}
       />
@@ -76,7 +81,7 @@ export default function RegistrationConfirmation({
 
         <Row>
           <Column style={{ paddingRight: "10px" }}>
-            <PrimaryButton href={myHoursUrl}>VIEW IN MY HOURS →</PrimaryButton>
+            <PrimaryButton href={myHoursUrl}>VIEW MY HOURS →</PrimaryButton>
           </Column>
           <Column>
             <SecondaryButton href={moreDetailsUrl}>

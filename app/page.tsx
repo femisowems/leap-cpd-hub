@@ -175,7 +175,7 @@ export default function Home() {
       <header className="border-b-[3px] border-[#112B65] bg-white">
         <div className="flex w-full flex-wrap items-center gap-3 px-[clamp(18px,4vw,64px)] py-4">
           <div className="mr-auto">
-            <p className="flex items-center gap-3"><span className="font-[Archivo,system-ui,sans-serif] text-[30px] font-black tracking-[0.06em] text-[#F06E20]">LEAP</span><span><span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5A6B8A]">Canada</span><span className="block text-[15px] font-bold text-[#112B65]">CPD Training Hub</span></span></p>
+            <button type="button" onClick={() => setView("home")} aria-label="LEAP CPD Training Hub — home" className="flex cursor-pointer items-center gap-3 rounded-[10px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F06E20]"><span aria-hidden="true" className="font-[Archivo,system-ui,sans-serif] text-[30px] font-black tracking-[0.06em] text-[#F06E20]">LEAP</span><span aria-hidden="true"><span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5A6B8A]">Canada</span><span className="block text-[15px] font-bold text-[#112B65]">CPD Training Hub</span></span></button>
           </div>
           <nav aria-label="Primary" className="flex flex-wrap gap-1">
             {nav("home", "Home")}{nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("templates", "Email Templates")}{nav("about", "About this idea")}

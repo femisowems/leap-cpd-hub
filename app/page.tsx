@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { DEMO_COURSES, type Course } from "@/lib/courses";
 
-type View = "catalogue" | "hours" | "about";
+type View = "catalogue" | "hours" | "templates" | "about";
 type Filter = "all" | "live" | "on-demand" | "professionalism";
 interface Registration { slug: string; name: string; email: string; firm: string; completed: boolean }
 
@@ -41,6 +41,11 @@ export default function Home() {
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     a.download = "leap-cpd-demo-certificate.txt"; a.click(); URL.revokeObjectURL(a.href);
   }
+  const mailto = (topic: string) =>
+    `mailto:femi.starterdev@gmail.com?subject=${encodeURIComponent(`More details: ${topic}`)}&body=${encodeURIComponent(`Hi Femi,\n\nPlease send me more details about ${topic} from the LEAP CPD Training Hub demo.\n\nThanks!`)}`;
+  const emailBtn = (topic: string, cls = "") => (
+    <a href={mailto(topic)} className={`inline-block rounded-lg border-2 border-[var(--color-orange)] px-4 py-2.5 text-center font-semibold text-[#c24e08] hover:bg-[#FFF1E8] ${cls}`}>✉ Email me more details</a>
+  );
   const nav = (v: View, label: string) => (
     <button key={v} onClick={() => setView(v)} aria-current={view === v ? "page" : undefined}
       className={`rounded-full px-4 py-2 text-sm font-semibold ${view === v ? "bg-[var(--color-orange)] text-white" : "text-white hover:bg-white/10"}`}>{label}</button>
@@ -55,7 +60,7 @@ export default function Home() {
             <p className="text-xs text-white/70">Demo concept for LEAP Legal Software — placeholder content</p>
           </div>
           <nav aria-label="Primary" className="flex flex-wrap gap-1">
-            {nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("about", "About this idea")}
+            {nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("templates", "Email Templates")}{nav("about", "About this idea")}
             <a className="rounded-full px-4 py-2 text-sm font-semibold text-white hover:bg-white/10" href="https://www.leaplegalsoftware.com/ca/" target="_blank" rel="noreferrer">LEAP Canada ↗</a>
           </nav>
         </div>
@@ -66,6 +71,7 @@ export default function Home() {
           <div role="status" className="mb-6 rounded-xl border border-green-700 bg-green-50 p-4 text-green-900">
             <strong>You&apos;re registered</strong> for {done}. Demo only — nothing was sent or saved.
             <button className="ml-3 font-semibold underline" onClick={() => { setView("hours"); setDone(null); }}>See it in My Hours</button>
+            <span className="ml-3">{emailBtn(done)}</span>
           </div>
         )}
 
@@ -73,6 +79,7 @@ export default function Home() {
           <section className="mb-8 rounded-2xl bg-[var(--color-navy2)] p-6 text-white sm:p-10">
             <h1 className="max-w-2xl text-3xl font-extrabold sm:text-4xl">Training that counts toward your CPD — and toward better practice.</h1>
             <p className="mt-3 max-w-2xl text-white/85">LEAP&apos;s Initial Training Program is approved by the Law Society of Ontario for 3 Professionalism Hours. Register in minutes, track your hours, download your certificate.</p>
+            <div className="mt-5">{emailBtn("the LEAP CPD Training Hub", "bg-white")}</div>
           </section>
           <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filter courses">
             {([["all","All courses"],["live","Live"],["on-demand","On-demand"],["professionalism","Professionalism hours"]] as [Filter,string][]).map(([f,label]) => (
@@ -95,6 +102,7 @@ export default function Home() {
                 <button disabled={registered(c.slug)} onClick={() => { setActive(c); setDone(null); }}
                   className="mt-5 rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white hover:bg-[#d95f14] disabled:bg-green-700">
                   {registered(c.slug) ? "✓ Registered" : "Register"}</button>
+                {emailBtn(c.title, "mt-2 w-full")}
               </article>
             ))}
           </div>
@@ -145,6 +153,45 @@ export default function Home() {
               </li>); })}
           </ul>
         </>}
+
+        {view === "templates" && <div className="max-w-3xl">
+          <h1 className="text-3xl font-extrabold">Email Templates</h1>
+          <p className="mt-1 text-slate-600">Demo templates only — nothing is sent. Shown in LEAP navy/orange as Marketing would use them.</p>
+
+          <article className="mt-6 overflow-hidden rounded-2xl border bg-white shadow-sm">
+            <div className="bg-[var(--color-navy)] px-6 py-4 text-white">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-orange)]">Template 1 · Marketing invite</p>
+              <p className="mt-1 font-extrabold"><span className="text-[var(--color-orange)]">LEAP</span> CPD Training Hub</p>
+            </div>
+            <div className="p-6">
+              <p className="text-sm text-slate-500">Subject: Earn your Professionalism Hours with LEAP — Initial Training Program</p>
+              <h2 className="mt-3 text-xl font-bold">Training that counts toward your CPD</h2>
+              <p className="mt-2 text-slate-700">Hi {"{{firstName}}"}, LEAP&apos;s Initial Training Program is approved by the Law Society of Ontario for 3 Professionalism Hours. Browse the catalogue, register in minutes, and track your hours toward Ontario&apos;s 12-hour target.</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button className="rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white" onClick={() => setView("catalogue")}>Browse courses</button>
+                {emailBtn("the Initial Training Program session")}
+              </div>
+              <p className="mt-4 text-xs text-slate-500">Demo template — not sent. Placeholder content.</p>
+            </div>
+          </article>
+
+          <article className="mt-6 overflow-hidden rounded-2xl border bg-white shadow-sm">
+            <div className="bg-[var(--color-navy)] px-6 py-4 text-white">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-orange)]">Template 2 · Post-signup confirmation</p>
+              <p className="mt-1 font-extrabold"><span className="text-[var(--color-orange)]">LEAP</span> CPD Training Hub</p>
+            </div>
+            <div className="p-6">
+              <p className="text-sm text-slate-500">Subject: You&apos;re registered — {"{{courseTitle}}"}</p>
+              <h2 className="mt-3 text-xl font-bold">You&apos;re in, {"{{firstName}}"} ✓</h2>
+              <p className="mt-2 text-slate-700">Thanks for registering for {"{{courseTitle}}"} ({"{{date}}"}, {"{{hours}}"} CPD hours). We&apos;ll send a reminder before the session, and your certificate will be ready in My Hours after completion.</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button className="rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white" onClick={() => setView("hours")}>View My Hours</button>
+                {emailBtn("my CPD Hub registration")}
+              </div>
+              <p className="mt-4 text-xs text-slate-500">Demo template — not sent. Placeholder content.</p>
+            </div>
+          </article>
+        </div>}
 
         {view === "about" && <div className="max-w-3xl">
           <h1 className="text-3xl font-extrabold">About this idea</h1>

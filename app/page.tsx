@@ -136,9 +136,9 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen w-full overflow-x-clip bg-white">
       <header className="border-b-[3px] border-[#112B65] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+        <div className="flex w-full flex-wrap items-center gap-3 px-[clamp(18px,4vw,64px)] py-4">
           <div className="mr-auto">
             <p className="flex items-center gap-3"><span className="font-[Archivo,system-ui,sans-serif] text-[30px] font-black tracking-[0.06em] text-[#F06E20]">LEAP</span><span><span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5A6B8A]">Canada</span><span className="block text-[15px] font-bold text-[#112B65]">CPD Training Hub</span></span></p>
           </div>
@@ -149,23 +149,23 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="w-full">
         {done && (view === "home" || view === "catalogue") && (
-          <div role="status" className="mb-6 rounded-xl border border-green-700 bg-green-50 p-4 text-green-900">
+          <div role="status" className="mx-[clamp(18px,4vw,64px)] mt-6 rounded-xl border border-green-700 bg-green-50 p-4 text-green-900">
             <strong>You&apos;re registered</strong> for {done}. A confirmation email is on its way to your inbox.
             <button className="ml-3 font-semibold underline" onClick={() => { setView("hours"); setDone(null); }}>See it in My Hours</button>
             <span className="ml-3">{emailBtn(done)}</span>
           </div>
         )}
 
-        {view === "home" && <div className="-mx-4 -my-8 bg-white font-[Public_Sans,system-ui,sans-serif] text-[#16233F]">
+        {view === "home" && <div className="w-full bg-white font-[Public_Sans,system-ui,sans-serif] text-[#16233F]">
           {/* Variation C — Editorial landing page */}
-          <section aria-labelledby="hero-heading" className="px-[clamp(18px,5vw,64px)] pb-[clamp(48px,7vw,84px)] pt-[clamp(40px,6vw,72px)]">
-            <div className="mx-auto grid max-w-[1180px] items-center gap-[clamp(32px,5vw,72px)] lg:grid-cols-[1.15fr_.85fr]">
+          <section aria-labelledby="hero-heading" className="px-[clamp(18px,4vw,72px)] pb-[clamp(48px,7vw,84px)] pt-[clamp(40px,6vw,72px)]">
+            <div className="grid w-full items-center gap-[clamp(32px,5vw,96px)] lg:grid-cols-[1.15fr_.85fr]">
               <div>
                 <p className="inline-flex items-center gap-2 rounded-full border border-[#D9E3F2] bg-[#F4F8FE] px-3.5 py-1.5 text-[13px] font-bold text-[#112B65]"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#178A50]" />LSO-approved CPD hours</p>
-                <h1 id="hero-heading" className="mt-5 font-[Archivo,system-ui,sans-serif] text-[clamp(44px,6.8vw,78px)] font-black leading-[1.04] tracking-[-0.025em] text-[#112B65]">Work smarter, not harder — <span className="shadow-[inset_0_-0.32em_0_#FFE3D1]">CPD hours, handled.</span></h1>
-                <p className="mt-5 max-w-[34em] text-[clamp(16.5px,2vw,19px)] leading-[1.6] text-[#33456B]">Browse accredited training built for Canadian law firms, register in minutes, and let the Hub track your hours and certificates for you. No spreadsheets. No year-end scramble.</p>
+                <h1 id="hero-heading" className="mt-5 font-[Archivo,system-ui,sans-serif] text-[clamp(44px,7.5vw,104px)] font-black leading-[1.04] tracking-[-0.025em] text-[#112B65]">Work smarter, not harder — <span className="shadow-[inset_0_-0.32em_0_#FFE3D1]">CPD hours, handled.</span></h1>
+                <p className="mt-5 max-w-[42em] text-[clamp(16.5px,2vw,19px)] leading-[1.6] text-[#33456B]">Browse accredited training built for Canadian law firms, register in minutes, and let the Hub track your hours and certificates for you. No spreadsheets. No year-end scramble.</p>
                 <div className="mt-7 flex flex-wrap gap-3.5">
                   <button type="button" onClick={() => { const f = DEMO_COURSES.find(c => c.flagship) ?? DEMO_COURSES[0]; setActive(f); setDone(null); }} className="min-h-12 rounded-full border-2 border-[#F06E20] bg-[#F06E20] px-[22px] py-3 text-[15px] font-extrabold text-white transition hover:-translate-y-px hover:bg-[#D95A12] motion-reduce:transition-none">Register for a session</button>
                   {emailBtn("the LEAP CPD Training Hub")}
@@ -205,9 +205,9 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-labelledby="why-heading" className="px-[clamp(18px,5vw,64px)] py-[clamp(48px,7vw,84px)]">
-            <div className="mx-auto max-w-[1180px]">
-              <div className="mb-9 max-w-[720px]">
+          <section aria-labelledby="why-heading" className="px-[clamp(18px,4vw,72px)] py-[clamp(48px,7vw,84px)]">
+            <div className="w-full">
+              <div className="mb-9 max-w-[860px]">
                 <p className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#D95A12]">Why the Hub</p>
                 <h2 id="why-heading" className="font-[Archivo,system-ui,sans-serif] text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.01em] text-[#112B65]">Everything CPD, in one place</h2>
                 <p className="mt-3 text-[16.5px] leading-[1.6] text-[#5A6B8A]">One home for finding training, signing up, and proving you did it — designed around how busy firms actually work.</p>
@@ -227,8 +227,8 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-labelledby="featured-heading" className="px-[clamp(18px,5vw,64px)] pb-[clamp(48px,7vw,84px)]">
-            <div className="mx-auto grid max-w-[1180px] items-center gap-9 rounded-lg bg-[#EAF1FB] p-[clamp(30px,5vw,54px)] lg:grid-cols-[1.25fr_.75fr]">
+          <section aria-labelledby="featured-heading" className="px-[clamp(18px,4vw,72px)] pb-[clamp(48px,7vw,84px)]">
+            <div className="grid w-full items-center gap-9 rounded-lg bg-[#EAF1FB] p-[clamp(30px,5vw,64px)] lg:grid-cols-[1.25fr_.75fr]">
               <div>
                 <p className="inline-block rounded-full bg-[#F06E20] px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.1em] text-white">Featured program</p>
                 <h2 id="featured-heading" className="mt-4 font-[Archivo,system-ui,sans-serif] text-[clamp(27px,3.4vw,38px)] font-extrabold text-[#112B65]">Initial Training Program</h2>
@@ -250,11 +250,11 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-labelledby="how-heading" className="px-[clamp(18px,5vw,64px)] pb-[clamp(48px,7vw,84px)]">
-            <div className="mx-auto max-w-[1180px]">
+          <section aria-labelledby="how-heading" className="px-[clamp(18px,4vw,72px)] pb-[clamp(48px,7vw,84px)]">
+            <div className="w-full">
               <p className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#D95A12]">How it works</p>
               <h2 id="how-heading" className="font-[Archivo,system-ui,sans-serif] text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.01em] text-[#112B65]">From sign-up to certificate in three steps</h2>
-              <ol className="mt-9 max-w-[760px]">
+              <ol className="mt-9 w-full">
                 {[["1", "Choose a session", "Browse the catalogue and pick training that fits your practice area and the hours you need."],
                   ["2", "Register in minutes", "Confirm your seat and get a calendar invite, a reminder the day before, and the join link."],
                   ["3", "Attend & earn", "Join live or watch the recording. Your hours update in My Hours and your certificate is emailed to you."]].map(([n, title, body]) => (
@@ -268,8 +268,8 @@ export default function Home() {
             </div>
           </section>
 
-          <section aria-labelledby="strip-heading" className="px-[clamp(18px,5vw,64px)] pb-[clamp(48px,7vw,84px)]">
-            <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-9 gap-y-5 rounded-lg border-2 border-[#112B65] bg-white p-[clamp(24px,4vw,38px)]">
+          <section aria-labelledby="strip-heading" className="px-[clamp(18px,4vw,72px)] pb-[clamp(48px,7vw,84px)]">
+            <div className="flex w-full flex-wrap items-center gap-x-9 gap-y-5 rounded-lg border-2 border-[#112B65] bg-white p-[clamp(24px,4vw,48px)]">
               <div className="min-w-[280px] flex-[1_1_420px]">
                 <p className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#D95A12]">Featured from the Catalogue</p>
                 <h2 id="strip-heading" className="font-[Archivo,system-ui,sans-serif] text-[clamp(24px,3vw,32px)] font-extrabold text-[#112B65]">Popular this season</h2>
@@ -289,7 +289,7 @@ export default function Home() {
           </section>
         </div>}
 
-        {view === "catalogue" && <>
+        {view === "catalogue" && <div className="w-full px-[clamp(18px,4vw,72px)] py-8">
           <section className="mb-8 rounded-2xl bg-[var(--color-navy2)] p-6 text-white sm:p-10">
             <h1 className="max-w-2xl text-3xl font-extrabold sm:text-4xl">Training that counts toward your CPD — and toward better practice.</h1>
             <p className="mt-3 max-w-2xl text-white/85">LEAP&apos;s Initial Training Program is approved by the Law Society of Ontario for 3 Professionalism Hours. Register in minutes, track your hours, download your certificate.</p>
@@ -321,9 +321,9 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-6 text-xs text-slate-500">Course dates shown are illustrative; the Initial Training Program&apos;s LSO approval is as stated on leaplegalsoftware.com/ca.</p>
-        </>}
+        </div>}
 
-        {view === "hours" && <>
+        {view === "hours" && <div className="w-full px-[clamp(18px,4vw,72px)] py-8">
           <h1 className="text-3xl font-extrabold">My Hours</h1>
           <p className="mt-1 text-slate-600">Ontario CPD target: {TARGET} hours a year, including {PROF_TARGET} professionalism hours.</p>
           <div className="mt-6 grid gap-5 md:grid-cols-3">
@@ -366,9 +366,9 @@ export default function Home() {
                 <button className="rounded-lg border border-[var(--color-navy)] px-4 py-2 text-sm font-semibold" onClick={() => certificate(c.title, c.hours)}>Download certificate</button>
               </li>); })}
           </ul>
-        </>}
+        </div>}
 
-        {view === "templates" && <div className="max-w-3xl">
+        {view === "templates" && <div className="w-full px-[clamp(18px,4vw,72px)] py-8">
           <h1 className="text-3xl font-extrabold">Email Templates</h1>
           <p className="mt-1 text-slate-600">The templates Marketing sends from the CPD Training Hub, in LEAP navy and orange.</p>
 
@@ -405,7 +405,7 @@ export default function Home() {
           </article>
         </div>}
 
-        {view === "about" && <div className="max-w-3xl">
+        {view === "about" && <div className="w-full px-[clamp(18px,4vw,72px)] py-8">
           <h1 className="text-3xl font-extrabold">About this idea</h1>
           <p className="mt-3 text-lg">LEAP already has Law Society-approved training. A CPD hub — catalogue, registration, hours tracking, certificates — turns that training into a lead generator: every lawyer who registers is a prospect.</p>
           <h2 className="mt-8 text-xl font-bold">Why it works for LEAP</h2>
@@ -473,7 +473,7 @@ export default function Home() {
           </div>
         </div>
       )}
-      <footer className="bg-[#0B1E4A] px-[clamp(18px,5vw,64px)] pb-11 pt-9 text-sm text-[#AFC2E4]">
+      <footer className="bg-[#0B1E4A] px-[clamp(18px,4vw,72px)] pb-11 pt-9 text-sm text-[#AFC2E4]">
         <p><span className="font-[Archivo,system-ui,sans-serif] text-2xl font-black tracking-[0.06em] text-[#F06E20]">LEAP</span> <a href="https://www.leaplegalsoftware.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline">LEAP Canada</a> · CPD Training Hub</p>
         <p className="mt-1">Work smarter, not harder. Course dates shown are illustrative.</p>
       </footer>

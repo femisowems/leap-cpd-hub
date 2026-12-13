@@ -65,3 +65,48 @@ npm run build  # production build
 Course dates shown are illustrative; the Initial Training Program's LSO
 approval (3 Professionalism Hours) is as stated on leaplegalsoftware.com/ca.
 Seeded My Hours data illustrates the tracking experience.
+
+## Email templates (React Email)
+
+The invite and post-signup confirmation are production templates built with
+[React Email](https://react.email) — custom code, version-controlled with
+the site, rather than a WordPress email plugin. Rationale: pixel-level
+control of the LEAP navy `#112B65` / orange `#F06E20` design, typed props
+for merge fields, and one codebase for site + email. (The trade-off: copy
+changes are a code change and deploy, not a marketer self-serve edit.)
+
+- `emails/cpd-invite.tsx` — marketing invite. Subject:
+  “Earn your 3 Professionalism Hours — LEAP Initial Training is open”
+- `emails/registration-confirmation.tsx` — post-signup confirmation with
+  View in My Hours + Email me more details actions
+- `emails/_shared.tsx` — shared LEAP chrome (header, footer, badges,
+  buttons, details card)
+- `emails/dist/invite.html`, `emails/dist/confirmation.html` — rendered,
+  send-ready static HTML (regenerate after any template change)
+
+Email constraints are handled in the templates: table-based layout for
+Outlook on Windows, all styles inline, system font stack, live-text logo
+(reads perfectly with images blocked; swap in a hosted logo with alt text
+once assets are on a CDN), preview text, and dark-mode meta tags.
+
+```bash
+npm run email:dev     # preview + hot reload at http://localhost:3001
+npm run email:export  # render emails/dist/*.html via @react-email/render
+```
+
+### Sending via SES
+
+1. Verify the sending domain in Amazon SES and publish **DKIM** (SES
+   CNAMEs), **SPF**, and a **DMARC** policy in DNS — without these, mail
+   lands in spam regardless of template quality.
+2. Send the rendered HTML with the subject exported from each template
+   module, passing merge fields (`firstName`, `sessionDate`,
+   `registrationId`, …) as props at render time.
+3. **CASL (Canada):** every commercial message needs sender identification
+   (in the footer), a working unsubscribe, and consent on file. Replace
+   the footer `#` links with the ESP's unsubscribe/preferences merge tags
+   before sending; confirmation/reminder messages for a registration the
+   recipient requested are transactional, campaign invites are not.
+4. Before a campaign send, screenshot-test across Gmail, Outlook
+   (Windows + web), and Apple Mail with Litmus or Email on Acid — that's
+   how the rendered design is guaranteed to match the mockup everywhere.

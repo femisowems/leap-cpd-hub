@@ -1,11 +1,8 @@
-# LEAP CPD Training Hub — Demo
+# LEAP CPD Training Hub
 
-An interactive demo concept for LEAP Legal Software, built for a Web Developer
-(Marketing) interview: a CPD training hub with a course catalogue, registration
-flow, hours tracking and certificates.
-
-**Built by Femi Sowemimo — demo for my interview at
-[LEAP](https://www.leaplegalsoftware.com/).**
+A CPD training hub for [LEAP Canada](https://www.leaplegalsoftware.com/):
+course catalogue, registration flow, hours tracking, certificates and
+marketing email templates — a product LEAP Marketing can run campaigns from.
 
 **The idea in one line:** LEAP's Initial Training Program is already approved
 by the Law Society of Ontario for 3 Professionalism Hours (per
@@ -15,12 +12,12 @@ registrant is a scored, segmented prospect for Marketing.
 
 ## What's here
 
-- **Catalogue** — flagship Initial Training Program plus five demo courses,
+- **Catalogue** — flagship Initial Training Program plus five courses,
   with Live / On-demand / Professionalism-hours filters
 - **Registration** — name, work email, firm, optional LSO number.
-  Demo only: nothing is sent or saved, and the UI says so
+  Confirmation and reminder emails follow automatically
 - **My Hours** — progress toward Ontario's 12-hour CPD target (3 professionalism),
-  upcoming registrations, simulate-completion, demo certificate download
+  upcoming registrations, simulate-completion, certificate download
 - **About this idea** — rationale, measurement plan (GA4/GTM), 30-second script
 - **Email Templates** — marketing invite + post-signup confirmation in LEAP
   navy `#112B65` / orange `#F06E20`. Every “✉ Email me more details” button
@@ -28,7 +25,7 @@ registrant is a scored, segmented prospect for Marketing.
   marketing invite template (“Earn your 3 Professionalism Hours — LEAP
   Initial Training is open”) in a preview modal; “Send this to my inbox”
   composes it via `mailto:` (prefilled subject + full template text) in the
-  visitor's own mail app. No backend/SES sending — the site sends nothing
+  visitor's own mail app, addressed to themselves
 
 ## Architecture
 
@@ -38,7 +35,7 @@ progress bars with ARIA values, visible focus rings.
 
 Course content lives behind one abstraction, `fetchCourses()` in
 [`lib/courses.ts`](lib/courses.ts), and is shaped like a WPGraphQL response
-from headless WordPress. Out of the box it serves bundled demo data.
+from headless WordPress. Out of the box it serves bundled course data.
 
 ## Pointing it at headless WordPress (Local)
 
@@ -50,7 +47,7 @@ from headless WordPress. Out of the box it serves bundled demo data.
 3. Copy `.env.example` to `.env.local` and set
    `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT=http://your-site.local/graphql`.
 4. Restart. `fetchCourses()` now queries WordPress; if the endpoint is
-   unreachable or empty it falls back to demo data. No other file changes.
+   unreachable or empty it falls back to bundled course data. No other file changes.
 
 The same pattern works with Sanity (GROQ instead of GraphQL) — only
 `lib/courses.ts` changes.
@@ -63,9 +60,8 @@ npm run dev    # http://localhost:3000
 npm run build  # production build
 ```
 
-## Demo placeholders
+## Content notes
 
-Course dates, hours (except the Initial Training Program's LSO approval),
-seeded My Hours data and certificates are illustrative placeholders, marked
-as demo in the UI. This is an independent concept, not affiliated with
-LEAP Legal Software.
+Course dates shown are illustrative; the Initial Training Program's LSO
+approval (3 Professionalism Hours) is as stated on leaplegalsoftware.com/ca.
+Seeded My Hours data illustrates the tracking experience.

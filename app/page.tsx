@@ -43,7 +43,7 @@ export default function Home() {
   }
   const nav = (v: View, label: string) => (
     <button key={v} onClick={() => setView(v)} aria-current={view === v ? "page" : undefined}
-      className={`rounded-full px-4 py-2 text-sm font-semibold ${view === v ? "bg-[var(--color-gold)] text-[#0a1f44]" : "text-white hover:bg-white/10"}`}>{label}</button>
+      className={`rounded-full px-4 py-2 text-sm font-semibold ${view === v ? "bg-[var(--color-orange)] text-white" : "text-white hover:bg-white/10"}`}>{label}</button>
   );
 
   return (
@@ -51,7 +51,7 @@ export default function Home() {
       <header className="bg-[var(--color-navy)] text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
           <div className="mr-auto">
-            <p className="text-lg font-extrabold tracking-wide">LEAP <span className="text-[var(--color-gold)]">CPD Training Hub</span></p>
+            <p className="text-lg font-extrabold tracking-wide"><span className="text-[var(--color-orange)]">LEAP</span> <span className="text-white">CPD Training Hub</span></p>
             <p className="text-xs text-white/70">Demo concept for LEAP Legal Software — placeholder content</p>
           </div>
           <nav aria-label="Primary" className="flex flex-wrap gap-1">
@@ -83,7 +83,7 @@ export default function Home() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map(c => (
               <article key={c.slug} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-sm ${c.flagship ? "border-[var(--color-gold)] ring-2 ring-[var(--color-gold)]/40" : "border-slate-200"}`}>
-                {c.flagship && <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#8a6d00]">★ Flagship · LSO-approved</p>}
+                {c.flagship && <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#c24e08]">★ Flagship · LSO-approved</p>}
                 <h2 className="text-lg font-bold">{c.title}</h2>
                 <p className="mt-2 flex-1 text-sm text-slate-600">{c.excerpt}</p>
                 <dl className="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-600">
@@ -93,7 +93,7 @@ export default function Home() {
                   <div><dt className="font-semibold">Practice area</dt><dd>{c.practiceArea}</dd></div>
                 </dl>
                 <button disabled={registered(c.slug)} onClick={() => { setActive(c); setDone(null); }}
-                  className="mt-5 rounded-lg bg-[var(--color-navy)] px-4 py-2.5 font-semibold text-white disabled:bg-green-700">
+                  className="mt-5 rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white hover:bg-[#d95f14] disabled:bg-green-700">
                   {registered(c.slug) ? "✓ Registered" : "Register"}</button>
               </article>
             ))}
@@ -128,7 +128,7 @@ export default function Home() {
             : <ul className="mt-3 space-y-3">{regs.filter(r => !r.completed).map(r => { const c = DEMO_COURSES.find(x => x.slug === r.slug)!; return (
               <li key={r.slug} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 shadow-sm">
                 <span className="mr-auto"><strong>{c.title}</strong><span className="block text-sm text-slate-500">{c.date} · {c.hours} hrs · {r.name}, {r.firm}</span></span>
-                <button className="rounded-lg bg-[var(--color-navy)] px-4 py-2 text-sm font-semibold text-white"
+                <button className="rounded-lg bg-[var(--color-orange)] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d95f14]"
                   onClick={() => setRegs(regs.map(x => x.slug === r.slug ? { ...x, completed: true } : x))}>Simulate completion</button>
               </li>); })}</ul>}
           <h2 className="mt-8 text-xl font-bold">Completed &amp; certificates</h2>
@@ -182,7 +182,7 @@ export default function Home() {
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" /></label>
             ))}
             <div className="mt-6 flex gap-3">
-              <button type="submit" className="flex-1 rounded-lg bg-[var(--color-navy)] px-4 py-2.5 font-semibold text-white">Register</button>
+              <button type="submit" className="flex-1 rounded-lg bg-[var(--color-orange)] px-4 py-2.5 font-semibold text-white hover:bg-[#d95f14]">Register</button>
               <button type="button" onClick={() => setActive(null)} className="rounded-lg border px-4 py-2.5 font-semibold">Cancel</button>
             </div>
           </form>

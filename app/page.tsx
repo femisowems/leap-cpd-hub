@@ -189,7 +189,10 @@ export default function Home() {
         </div>
       )}
       <footer className="border-t bg-white py-6 text-center text-xs text-slate-500">
-        LEAP CPD Training Hub — independent demo concept. Not affiliated with LEAP Legal Software. Demo placeholders throughout.
+        <p>Built by Femi Sowemimo — demo for my interview at{" "}
+          <a href="https://www.leaplegalsoftware.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--color-navy)] underline">LEAP</a>
+        </p>
+        <p className="mt-1">LEAP CPD Training Hub — independent demo concept. Not affiliated with LEAP Legal Software. Demo placeholders throughout.</p>
       </footer>
     </div>
   );

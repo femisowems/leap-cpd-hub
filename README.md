@@ -4,6 +4,9 @@ An interactive demo concept for LEAP Legal Software, built for a Web Developer
 (Marketing) interview: a CPD training hub with a course catalogue, registration
 flow, hours tracking and certificates.
 
+**Built by Femi Sowemimo — demo for my interview at
+[LEAP](https://www.leaplegalsoftware.com/).**
+
 **The idea in one line:** LEAP's Initial Training Program is already approved
 by the Law Society of Ontario for 3 Professionalism Hours (per
 leaplegalsoftware.com/ca). A hub around it — catalogue, registration, My Hours,

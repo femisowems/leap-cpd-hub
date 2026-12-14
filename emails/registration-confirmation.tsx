@@ -25,11 +25,10 @@ import {
 export const subject = "You're registered — LEAP Initial Training";
 
 export interface RegistrationConfirmationProps {
+  /** Omit for the generic "You're in." headline. */
   firstName?: string;
   courseTitle?: string;
-  /** Merge tag {{date}} in the site template. */
   sessionDate?: string;
-  /** Merge tag {{hours}} in the site template. */
   hours?: string;
   sessionTime?: string;
   registrationId?: string;
@@ -38,10 +37,10 @@ export interface RegistrationConfirmationProps {
 }
 
 export default function RegistrationConfirmation({
-  firstName = "{{firstName}}",
-  courseTitle = "{{courseTitle}}",
-  sessionDate = "{{date}}",
-  hours = "{{hours}}",
+  firstName,
+  courseTitle = "LEAP Initial Training",
+  sessionDate = "Thursday, January 14, 2027",
+  hours = "3",
   sessionTime = "12:00–3:00 PM ET",
   registrationId = "LEAP-CPD-2026-0042",
   myHoursUrl = SITE_URL,
@@ -54,7 +53,7 @@ export default function RegistrationConfirmation({
   return (
     <EmailShell preview="Your seat is confirmed. Session details, join-link timing, and your registration number inside.">
       <Badge tone="green">✓ REGISTRATION CONFIRMED</Badge>
-      <Headline>You&rsquo;re in, {firstName}.</Headline>
+      <Headline>{firstName ? <>You&rsquo;re in, {firstName}.</> : <>You&rsquo;re in.</>}</Headline>
 
       <Section style={{ padding: "14px 28px 0" }}>
         <Paragraph>

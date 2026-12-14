@@ -149,7 +149,29 @@ npm run email:dev     # preview + hot reload at http://localhost:3001
 npm run email:export  # render emails/dist/*.html via @react-email/render
 ```
 
-### Sending via SES
+### Sending via SendGrid (wired in)
+
+`POST /api/send-email` sends both templates for real through SendGrid:
+the “✉ Email me more details” modal posts `{ type: "invite", email }` and
+registration posts `{ type: "confirmation", email, name, courseTitle,
+date, hours }`. The route validates the address, rate-limits per IP and
+recipient (5 per 10 minutes), renders the React Email template server-side
+(HTML + plain text), and sends from the verified sender
+`LEAP Canada <femi@starterdev.com>` (starterdev.com is
+domain-authenticated in SendGrid, so DKIM/SPF align).
+
+To enable it, set the server-only env var (never `NEXT_PUBLIC_`):
+
+```bash
+# Vercel → leap-cpd-hub → Settings → Environment Variables (Production)
+SENDGRID_API_KEY=SG.…
+```
+
+Then redeploy. **Until the var is set, the route returns
+`503 not_configured` and the UI falls back to the mailto preview** — the
+site behaves exactly as before, so deploying this code first is safe.
+
+### Sending via SES (alternative)
 
 1. Verify the sending domain in Amazon SES and publish **DKIM** (SES
    CNAMEs), **SPF**, and a **DMARC** policy in DNS — without these, mail

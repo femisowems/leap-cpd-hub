@@ -9,10 +9,10 @@ interface Registration { slug: string; name: string; email: string; firm: string
 const TARGET = 12, PROF_TARGET = 3;
 
 // The marketing invite template — the single source used by every
-// "✉ Email me more details" button (modal preview + mailto compose)
-// and by Template 1 in the Email Templates view. "Send this to my inbox"
-// opens the visitor's
-// own mail app with this template prefilled.
+// "✉ Email me more details" button (modal preview) and by Template 1 in
+// the Email Templates view. The modal sends for real via /api/send-email
+// (SendGrid, server-side); if sending isn't configured it falls back to a
+// mailto compose in the visitor's own mail app.
 const MARKETING_EMAIL_SUBJECT = "Earn your 3 Professionalism Hours — LEAP Initial Training is open";
 const MARKETING_EMAIL_BODY = `LEAP Canada · CPD Training Hub
 
@@ -133,6 +133,9 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
   const [form, setForm] = useState({ name: "", email: "", firm: "", lso: "" });
   const [done, setDone] = useState<string | null>(null);
   const [emailTopic, setEmailTopic] = useState<string | null>(null);
+  const [sendEmail, setSendEmail] = useState("");
+  const [sendState, setSendState] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
+  const [confirmState, setConfirmState] = useState<"sent" | "fallback" | "error" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -158,10 +161,31 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
   const profHours = SEED_COMPLETED.reduce((s, c) => s + c.prof, 0)
     + regs.filter(r => r.completed).reduce((s, r) => s + (allCourses.find(c => c.slug === r.slug)?.professionalismHours ?? 0), 0);
 
+  async function postSendEmail(payload: Record<string, unknown>) {
+    try {
+      const res = await fetch("/api/send-email", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) return "sent" as const;
+      const data = await res.json().catch(() => ({}));
+      return data?.code === "not_configured" ? ("fallback" as const) : ("error" as const);
+    } catch { return "error" as const; }
+  }
   function submit(e: React.FormEvent) {
     e.preventDefault(); if (!active) return;
-    setRegs([...regs, { slug: active.slug, name: form.name, email: form.email, firm: form.firm, completed: false }]);
-    setDone(active.title); setActive(null);
+    const course = active;
+    setRegs([...regs, { slug: course.slug, name: form.name, email: form.email, firm: form.firm, completed: false }]);
+    setDone(course.title); setActive(null); setConfirmState(null);
+    // Confirmation email to the registrant (fire-and-forget; the banner
+    // reports the outcome, registration itself never blocks on email).
+    void postSendEmail({ type: "confirmation", email: form.email, name: form.name, courseTitle: course.title, date: course.date, hours: course.hours })
+      .then(setConfirmState);
+  }
+  async function sendDetails(e: React.FormEvent) {
+    e.preventDefault();
+    setSendState("sending");
+    setSendState(await postSendEmail({ type: "invite", email: sendEmail }));
   }
   function certificate(title: string, hours: number) {
     const text = `LEAP CPD Training Hub — Certificate\n\nThis certifies completion of:\n${title}\n${hours} CPD hour(s)\n\nSample certificate — course dates shown in the hub are illustrative.`;
@@ -170,10 +194,10 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
     a.download = "leap-cpd-certificate.txt"; a.click(); URL.revokeObjectURL(a.href);
   }
   // Every "Email me more details" button opens the marketing template
-  // preview modal; sending is a mailto compose from the visitor's own
-  // mail app — the site sends nothing itself.
+  // preview modal; the modal sends via /api/send-email (SendGrid) with a
+  // mailto fallback when sending isn't configured.
   const emailBtn = (topic: string, cls = "") => (
-    <button type="button" data-email-details={topic} onClick={() => setEmailTopic(topic)}
+    <button type="button" data-email-details={topic} onClick={() => { setEmailTopic(topic); setSendState("idle"); }}
       className={`inline-block min-h-12 rounded-full border-2 border-[#112B65] bg-white px-[22px] py-3 text-center text-[15px] font-extrabold text-[#112B65] hover:border-[#F06E20] hover:text-[#D95A12] ${cls}`}>✉ Email me more details</button>
   );
   const nav = (v: View, label: string, mobile = false) => (
@@ -214,7 +238,7 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
       <main className="w-full">
         {done && (view === "home" || view === "catalogue") && (
           <div role="status" className="mx-[clamp(18px,4vw,64px)] mt-6 rounded-xl border border-green-700 bg-green-50 p-4 text-green-900">
-            <strong>You&apos;re registered</strong> for {done}. A confirmation email is on its way to your inbox.
+            <strong>You&apos;re registered</strong> for {done}. {confirmState === "sent" ? "A confirmation email is on its way to your inbox." : confirmState === "fallback" ? "Email sending isn't configured yet — use “Email me more details” to get the details via your mail app." : confirmState === "error" ? "We couldn't send the confirmation email just now." : "Sending your confirmation email…"}
             <button className="ml-3 font-semibold underline" onClick={() => { setView("hours"); setDone(null); }}>See it in My Hours</button>
             <span className="ml-3">{emailBtn(done)}</span>
           </div>
@@ -345,7 +369,7 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
             <p className="mx-auto mt-3 max-w-[34em] leading-[1.65] text-[#C9D7F2]">Register for an upcoming session, or have the details sent to your inbox to read when it suits you.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3.5">
               <button type="button" onClick={() => setView("catalogue")} className="min-h-12 rounded-full border-2 border-[#F06E20] bg-[#F06E20] px-[22px] py-3 text-[15px] font-extrabold text-white hover:bg-[#D95A12]">Register for a session</button>
-              <button type="button" data-email-details="the LEAP CPD Training Hub" onClick={() => setEmailTopic("the LEAP CPD Training Hub")} className="min-h-12 rounded-full border-2 border-white/65 bg-transparent px-[22px] py-3 text-[15px] font-extrabold text-white hover:bg-white/10">✉ Email me more details</button>
+              <button type="button" data-email-details="the LEAP CPD Training Hub" onClick={() => { setEmailTopic("the LEAP CPD Training Hub"); setSendState("idle"); }} className="min-h-12 rounded-full border-2 border-white/65 bg-transparent px-[22px] py-3 text-[15px] font-extrabold text-white hover:bg-white/10">✉ Email me more details</button>
             </div>
           </section>
         </div>}
@@ -444,7 +468,7 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
               <div className="mt-5 flex flex-wrap gap-3">
                 {emailBtn("the Initial Training Program session")}
               </div>
-              <p className="mt-4 text-xs text-slate-500">This is the exact template every “✉ Email me more details” button opens; sending composes it in your own mail app via mailto.</p>
+              <p className="mt-4 text-xs text-slate-500">This is the exact template every “✉ Email me more details” button opens and sends via SendGrid.</p>
             </div>
           </article>
 
@@ -520,12 +544,26 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
             <div className="mt-3 max-h-[55vh] overflow-y-auto">
               <MarketingEmailTemplate onRegister={() => { setEmailTopic(null); setView("catalogue"); }} />
             </div>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a href={marketingMailto()} data-send-template="marketing-invite"
-                className="flex-1 rounded-lg bg-[var(--color-orange)] px-4 py-3 text-center font-extrabold tracking-wide text-white hover:bg-[#d95f14]">Send this to my inbox</a>
-              <button type="button" onClick={() => setEmailTopic(null)} className="rounded-lg border px-4 py-3 font-semibold">Close</button>
-            </div>
-            <p className="mt-3 text-xs text-slate-500">“Send this to my inbox” opens your own mail app with the template above prefilled (subject + full text) — just add your address and send.</p>
+            {sendState === "sent" ? (
+              <p role="status" className="mt-5 rounded-lg border border-green-700 bg-green-50 p-4 font-semibold text-green-900">✓ Sent — check your inbox for the details.</p>
+            ) : (
+              <form onSubmit={sendDetails} className="mt-5">
+                <label className="block text-sm font-semibold">Your email address
+                  <input required type="email" value={sendEmail} onChange={e => setSendEmail(e.target.value)} placeholder="you@yourfirm.ca"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal" /></label>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <button type="submit" disabled={sendState === "sending"} data-send-template="marketing-invite"
+                    className="flex-1 rounded-lg bg-[var(--color-orange)] px-4 py-3 text-center font-extrabold tracking-wide text-white hover:bg-[#d95f14] disabled:opacity-60">{sendState === "sending" ? "Sending…" : "Send this to my inbox"}</button>
+                  <button type="button" onClick={() => setEmailTopic(null)} className="rounded-lg border px-4 py-3 font-semibold">Close</button>
+                </div>
+                {sendState === "fallback" && (
+                  <p role="status" className="mt-3 text-sm text-slate-600">Email sending isn&apos;t configured yet — <a href={marketingMailto()} className="font-semibold text-[#D95A12] underline">open it in your mail app instead</a> (template prefilled, just add your address and send).</p>
+                )}
+                {sendState === "error" && (
+                  <p role="alert" className="mt-3 text-sm text-red-700">That didn&apos;t send — check the address and try again, or <a href={marketingMailto()} className="font-semibold underline">use your mail app</a>.</p>
+                )}
+              </form>
+            )}
           </div>
         </div>
       )}

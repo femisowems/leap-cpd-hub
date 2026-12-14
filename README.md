@@ -50,20 +50,39 @@ semantic landmarks, labelled controls, `aria-pressed`/`aria-current`,
 progress bars with ARIA values, visible focus rings.
 
 Course content lives behind one abstraction, `fetchCourses()` in
-[`lib/courses.ts`](lib/courses.ts), and is shaped like a WPGraphQL response
-from headless WordPress. Out of the box it serves bundled course data.
+[`lib/courses.ts`](lib/courses.ts), queried server-side on every
+revalidation and shaped like a WPGraphQL response from headless
+WordPress. Out of the box (no endpoint) it serves bundled demo data.
 
 ## Pointing it at headless WordPress (Local)
 
+The page is a server component (`app/page.tsx`) that calls
+`fetchCourses()` and passes courses to the client hub
+(`app/hub-client.tsx`) — landing featured program, catalogue,
+registration and My Hours all consume the same fetched list. Content
+revalidates every 60 seconds (ISR), so WordPress edits appear within
+a minute, no redeploy needed.
+
 1. In Local, create a site from the WP Engine Headless Platform blueprint
    (installs WPGraphQL + Faust) — or any WordPress with WPGraphQL + ACF.
-2. Create a `Course` custom post type with ACF fields: `hours`,
-   `professionalismHours`, `format`, `date`, `practiceArea`, `flagship`,
-   exposed to GraphQL.
-3. Copy `.env.example` to `.env.local` and set
-   `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT=http://your-site.local/graphql`.
-4. Restart. `fetchCourses()` now queries WordPress; if the endpoint is
-   unreachable or empty it falls back to bundled course data. No other file changes.
+   The prepared import zip already has WPGraphQL, ACF, WPGraphQL for ACF,
+   Custom Post Type UI, the `Course` post type + `courseFields` ACF group
+   (mu-plugin) and the 6 seeded courses.
+2. Course ACF fields: `hours`, `professionalismHours`, `format`
+   (`live`/`on-demand`), `date`, `practiceArea`, `flagship`, exposed to
+   GraphQL as `courseFields`. Description is the post excerpt.
+3. Copy `.env.example` to `.env.local` and set the endpoint, e.g.
+   `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT=http://leap-prep-interview.local/graphql`
+4. Restart `npm run dev`. Edit a course in wp-admin → Courses and it
+   shows on the site after the next revalidation.
+
+**Fallback behaviour (live site safety):** with the endpoint unset,
+unreachable, timing out (8s), or returning no courses, the site serves
+the bundled demo courses in `lib/courses.ts`. Production on Vercel runs
+with no endpoint set, so it always renders the demo catalogue — setting
+the env var in Vercel to a Local **Live Link**/tunnel URL (or hosted
+WordPress) switches the live site to WordPress content; unsetting it
+switches back.
 
 The same pattern works with Sanity (GROQ instead of GraphQL) — only
 `lib/courses.ts` changes.

@@ -40,8 +40,8 @@ const agenda = [
 ];
 
 export default function CpdInvite({
-  firstName = "{{firstName}}",
-  sessionDate = "Thursday, January 15, 2027",
+  firstName = "there",
+  sessionDate = "Thursday, January 14, 2027",
   sessionTime = "12:00–3:00 PM ET",
   registerUrl = SITE_URL,
 }: CpdInviteProps) {

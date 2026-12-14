@@ -40,13 +40,16 @@ export async function fetchCourses(): Promise<Course[]> {
   if (!endpoint) return DEMO_COURSES;
   try {
     const res = await fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json"},
+      next: { revalidate: 60 }, signal: AbortSignal.timeout(8000),
       body: JSON.stringify({ query: `query Courses { courses(first: 50) { nodes { slug title excerpt courseFields { hours professionalismHours format date practiceArea flagship } } } }` }) });
     const json = (await res.json()) as WpGraphqlResponse;
     const nodes = json.data?.courses?.nodes ?? [];
     if (!nodes.length) return DEMO_COURSES;
-    return nodes.map(n => ({ slug:n.slug, title:n.title, excerpt:(n.excerpt??"").replace(/<[^>]+>/g,""),
+    const decode = (t: string) => t.replace(/&amp;/g,"&").replace(/&#0?39;|&rsquo;/g,"'").replace(/&quot;/g,'"').replace(/&hellip;/g,"…").trim();
+    return nodes.map(n => ({ slug:n.slug, title:decode(n.title), excerpt:decode((n.excerpt??"").replace(/<[^>]+>/g,"")),
       hours:n.courseFields?.hours??0, professionalismHours:n.courseFields?.professionalismHours??0,
       format:(n.courseFields?.format as CourseFormat)??"on-demand", date:n.courseFields?.date??"",
-      practiceArea:n.courseFields?.practiceArea??"", flagship:n.courseFields?.flagship }));
+      practiceArea:n.courseFields?.practiceArea??"", flagship:!!n.courseFields?.flagship }))
+      .sort((a, b) => Number(b.flagship) - Number(a.flagship));
   } catch { return DEMO_COURSES; }
 }

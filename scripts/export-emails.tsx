@@ -25,6 +25,7 @@ async function main() {
 
   for (const [name, subject, element] of files) {
     const html = await render(element, { pretty: true });
+    if (/\{\{[^}]+\}\}/.test(html)) throw new Error(`${name} contains an unfilled merge tag`);
     const withSubject = `<!-- Subject: ${subject} -->\n${html}`;
     await writeFile(path.join(outDir, name), withSubject, "utf8");
     console.log(`emails/dist/${name}  (${html.length} bytes)  Subject: ${subject}`);

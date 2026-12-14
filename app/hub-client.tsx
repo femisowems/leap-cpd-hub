@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Course } from "@/lib/courses";
 
 type View = "home" | "catalogue" | "hours" | "templates" | "about";
@@ -133,6 +133,16 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
   const [form, setForm] = useState({ name: "", email: "", firm: "", lso: "" });
   const [done, setDone] = useState<string | null>(null);
   const [emailTopic, setEmailTopic] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setMenuOpen(false); menuButtonRef.current?.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   useEffect(() => {
     if (!emailTopic) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setEmailTopic(null); };
@@ -166,23 +176,39 @@ export default function HubClient({ courses: allCourses }: { courses: Course[] }
     <button type="button" data-email-details={topic} onClick={() => setEmailTopic(topic)}
       className={`inline-block min-h-12 rounded-full border-2 border-[#112B65] bg-white px-[22px] py-3 text-center text-[15px] font-extrabold text-[#112B65] hover:border-[#F06E20] hover:text-[#D95A12] ${cls}`}>✉ Email me more details</button>
   );
-  const nav = (v: View, label: string) => (
-    <button key={v} onClick={() => setView(v)} aria-current={view === v ? "page" : undefined}
-      className={`rounded-[10px] px-3.5 py-2.5 text-[15px] font-semibold ${view === v ? "bg-[#EAF1FB] text-[#D95A12]" : "text-[#112B65] hover:bg-[#EAF1FB] hover:text-[#D95A12]"}`}>{label}</button>
+  const nav = (v: View, label: string, mobile = false) => (
+    <button key={v} type="button" onClick={() => { setView(v); setMenuOpen(false); }} aria-current={view === v ? "page" : undefined}
+      className={`rounded-[10px] px-3.5 py-2.5 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F06E20] ${mobile ? "w-full text-left" : ""} ${view === v ? "bg-[#EAF1FB] text-[#D95A12]" : "text-[#112B65] hover:bg-[#EAF1FB] hover:text-[#D95A12]"}`}>{label}</button>
   );
+  const navItems = (mobile = false) => (<>
+    {nav("home", "Home", mobile)}{nav("catalogue", "Catalogue", mobile)}{nav("hours", "My Hours", mobile)}{nav("templates", "Email Templates", mobile)}{nav("about", "About this idea", mobile)}
+    <a onClick={() => setMenuOpen(false)} className={`rounded-[10px] px-3.5 py-2.5 text-[15px] font-semibold text-[#112B65] hover:bg-[#EAF1FB] hover:text-[#D95A12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F06E20] ${mobile ? "block w-full text-left" : ""}`} href="https://www.leaplegalsoftware.com/ca/" target="_blank" rel="noreferrer">LEAP Canada ↗</a>
+  </>);
 
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-white">
       <header className="border-b-[3px] border-[#112B65] bg-white">
-        <div className="flex w-full flex-wrap items-center gap-3 px-[clamp(18px,4vw,64px)] py-4">
-          <div className="mr-auto">
-            <button type="button" onClick={() => setView("home")} aria-label="LEAP CPD Training Hub — home" className="flex cursor-pointer items-center gap-3 rounded-[10px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F06E20]"><span aria-hidden="true" className="font-[Archivo,system-ui,sans-serif] text-[30px] font-black tracking-[0.06em] text-[#F06E20]">LEAP</span><span aria-hidden="true"><span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5A6B8A]">Canada</span><span className="block text-[15px] font-bold text-[#112B65]">CPD Training Hub</span></span></button>
+        <div className="flex w-full items-center gap-3 px-[clamp(18px,4vw,64px)] py-4">
+          <div className="mr-auto min-w-0">
+            <button type="button" onClick={() => { setView("home"); setMenuOpen(false); }} aria-label="LEAP CPD Training Hub — home" className="flex cursor-pointer items-center gap-3 rounded-[10px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F06E20]"><span aria-hidden="true" className="font-[Archivo,system-ui,sans-serif] text-[30px] font-black tracking-[0.06em] text-[#F06E20]">LEAP</span><span aria-hidden="true"><span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5A6B8A]">Canada</span><span className="block whitespace-nowrap text-[15px] font-bold text-[#112B65]">CPD Training Hub</span></span></button>
           </div>
-          <nav aria-label="Primary" className="flex flex-wrap gap-1">
-            {nav("home", "Home")}{nav("catalogue", "Catalogue")}{nav("hours", "My Hours")}{nav("templates", "Email Templates")}{nav("about", "About this idea")}
-            <a className="rounded-[10px] px-3.5 py-2.5 text-[15px] font-semibold text-[#112B65] hover:bg-[#EAF1FB] hover:text-[#D95A12]" href="https://www.leaplegalsoftware.com/ca/" target="_blank" rel="noreferrer">LEAP Canada ↗</a>
+          <nav aria-label="Primary" className="hidden flex-wrap gap-1 lg:flex">
+            {navItems()}
           </nav>
+          <button ref={menuButtonRef} type="button" onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen} aria-controls="mobile-nav" aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] border border-[#D9E3F2] text-[#112B65] hover:bg-[#EAF1FB] hover:text-[#D95A12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F06E20] lg:hidden">
+            <span aria-hidden="true" className="relative block h-[18px] w-[22px]">
+              <span className={`absolute left-0 top-0 h-[2.5px] w-full rounded bg-current transition-transform motion-reduce:transition-none ${menuOpen ? "[transform:translateY(7.75px)_rotate(45deg)]" : ""}`} />
+              <span className={`absolute left-0 top-[7.75px] h-[2.5px] w-full rounded bg-current transition-opacity motion-reduce:transition-none ${menuOpen ? "opacity-0" : ""}`} />
+              <span className={`absolute bottom-0 left-0 h-[2.5px] w-full rounded bg-current transition-transform motion-reduce:transition-none ${menuOpen ? "[transform:translateY(-7.75px)_rotate(-45deg)]" : ""}`} />
+            </span>
+          </button>
         </div>
+        {menuOpen && (
+          <nav id="mobile-nav" aria-label="Primary" className="border-t border-[#EAF1FB] px-[clamp(18px,4vw,64px)] py-3 lg:hidden">
+            <div className="flex flex-col gap-1">{navItems(true)}</div>
+          </nav>
+        )}
       </header>
 
       <main className="w-full">

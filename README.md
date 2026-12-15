@@ -39,9 +39,9 @@ registrant is a scored, segmented prospect for Marketing.
   navy `#112B65` / orange `#F06E20`. Every “✉ Email me more details” button
   (hero, course cards, registration success, templates view) opens the
   marketing invite template (“Earn your 3 Professionalism Hours — LEAP
-  Initial Training is open”) in a preview modal; “Send this to my inbox”
-  composes it via `mailto:` (prefilled subject + full template text) in the
-  visitor's own mail app, addressed to themselves
+  Initial Training is open”) in a preview modal with an email field;
+  sending posts to `/api/send-email` (SendGrid, see Email sending setup),
+  with a `mailto:` preview fallback when no SendGrid key is configured
 
 ## Architecture
 
@@ -54,58 +54,204 @@ Course content lives behind one abstraction, `fetchCourses()` in
 revalidation and shaped like a WPGraphQL response from headless
 WordPress. Out of the box (no endpoint) it serves bundled demo data.
 
-## Pointing it at headless WordPress (Local)
+## Setup: headless WordPress (local + production)
+
+Course content is managed in WordPress and read by this Next.js frontend
+over WPGraphQL. Marketing edits courses in wp-admin; the frontend picks
+changes up on its next revalidation (every 60 seconds, ISR) — no code
+change or redeploy needed for content edits.
 
 The page is a server component (`app/page.tsx`) that calls
-`fetchCourses()` and passes courses to the client hub
+`fetchCourses()` (`lib/courses.ts`) and passes courses to the client hub
 (`app/hub-client.tsx`) — landing featured program, catalogue,
-registration and My Hours all consume the same fetched list. Content
-revalidates every 60 seconds (ISR), so WordPress edits appear within
-a minute, no redeploy needed.
+registration and My Hours all consume the same fetched list.
 
-1. In Local, create a site from the WP Engine Headless Platform blueprint
-   (installs WPGraphQL + Faust) — or any WordPress with WPGraphQL + ACF.
-   The prepared import zip already has WPGraphQL, ACF, WPGraphQL for ACF,
-   Custom Post Type UI, the `Course` post type + `courseFields` ACF group
-   (mu-plugin) and the 6 seeded courses.
-2. Course ACF fields: `hours`, `professionalismHours`, `format`
-   (`live`/`on-demand`), `date`, `practiceArea`, `flagship`, exposed to
-   GraphQL as `courseFields`. Description is the post excerpt.
-3. Copy `.env.example` to `.env.local` and set the endpoint, e.g.
-   `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT=http://leap-prep-interview.local/graphql`
-4. Restart `npm run dev`. Edit a course in wp-admin → Courses and it
-   shows on the site after the next revalidation.
+### What WordPress needs (either environment)
 
-**Fallback behaviour (live site safety):** with the endpoint unset,
-unreachable, timing out (8s), or returning no courses, the site serves
-the bundled demo courses in `lib/courses.ts`. Production on Vercel runs
-with no endpoint set, so it always renders the demo catalogue — setting
-the env var in Vercel to a Local **Live Link**/tunnel URL (or hosted
-WordPress) switches the live site to WordPress content; unsetting it
-switches back.
+- **Plugins:** WPGraphQL, Advanced Custom Fields (ACF),
+  WPGraphQL for ACF, and Custom Post Type UI.
+- **Mu-plugin:** `wp-content/mu-plugins/leap-cpd-headless.php` registers
+  the `Course` custom post type (GraphQL names `course` / `courses`) and
+  the ACF field group exposed to GraphQL as `courseFields`. Because the
+  field group is registered in code, it does **not** appear under
+  ACF → Field Groups in wp-admin — that is expected.
+- **Course fields:** title and excerpt (description) are the post title /
+  excerpt; ACF fields are `hours`, `professionalismHours`, `format`
+  (`live` / `on-demand`), `date`, `practiceArea`, and `flagship`
+  (the flagship course is featured first).
+- **Permalinks:** Settings → Permalinks → **Post name**
+  (`/%postname%/`), so `/graphql` resolves.
+- **GraphQL:** endpoint is `/graphql` on the WordPress host; public
+  (logged-out) queries must be allowed (GraphQL → Settings →
+  "Only allow logged-in users" unchecked).
 
-The same pattern works with Sanity (GROQ instead of GraphQL) — only
-`lib/courses.ts` changes.
+Verify any WordPress install before wiring the frontend:
 
-## Deployment (Vercel)
+```bash
+curl -s https://cms.example.com/graphql \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"{ courses(first:50){ nodes { slug title courseFields { hours professionalismHours format date practiceArea flagship } } } }"}'
+```
 
-Production is live at **https://leap-cpd-hub.vercel.app**.
+It should return the published courses as JSON. If it errors on
+`courseFields`, the mu-plugin is missing or not loading.
 
-The Vercel project is not yet connected to this GitHub repository, so
-pushes do not auto-deploy. To connect it (one-time, ~1 minute — the
-Vercel GitHub integration is already installed under the `femisowems`
-account):
+### Option A — Local headless WordPress (LocalWP)
 
-1. Go to https://vercel.com/ssowemims-projects/leap-cpd-hub/settings/git
-2. Under **Connected Git Repository**, click **Connect Git Repository**
-3. Choose **GitHub** → select **`femisowems/leap-cpd-hub`**
-   (if the repo doesn't appear, click "Adjust GitHub App Permissions" and
-   grant the Vercel GitHub App access to that repo under the `femisowems`
-   account, then return)
-4. Production branch: `main` → **Connect**
+Fastest path is the prepared LocalWP import zip
+(`leap-cpd-hub-local-import.zip`), which contains a complete site:
+WordPress + the four plugins above + the mu-plugin + 6 seeded published
+courses. Its structure is a standard Local export:
 
-After that, every push to `main` auto-deploys to production. Until then,
-deploys are done manually; README-only changes don't require a redeploy.
+```
+leap-cpd-hub-local-import.zip
+├── HEADLESS-SETUP.md      # setup notes (read first)
+├── app/
+│   ├── public/            # WordPress files (wp-config.php, wp-content/…)
+│   └── sql/local.sql      # database with the 6 courses
+├── conf/                  # Local server config
+├── logs/
+└── local-site.json
+```
+
+1. In [Local](https://localwp.com), drag the zip onto the window
+   (or File → Import) and import it as a **new site** — do not reuse an
+   existing empty/headless shell site (a site with no `wp-config.php`
+   will 502). Accept the defaults and start the site.
+2. Open **WP Admin** and confirm **Courses** in the sidebar lists the
+   6 published courses. (Faust.js may be offered/installed by Local's
+   headless tooling — it is not used by this frontend and needs no
+   configuration; skip any Faust secret-key prompts.)
+3. Note the GraphQL endpoint. With Local's headless routing, wp-admin
+   often opens on a localhost port, e.g. `http://localhost:10175`, and
+   the endpoint is that origin + `/graphql`. **The port varies per
+   machine/site** — use the exact host:port wp-admin opened on. (The
+   `.local` domain form, e.g. `http://leap-prep-interview.local/graphql`,
+   only works if that domain actually serves WordPress on your machine;
+   if curl to it returns 405/502, use the localhost:port form.)
+4. In this repo, create `.env.local` in the project root (next to
+   `package.json`; it is gitignored) with exactly one line:
+
+   ```bash
+   NEXT_PUBLIC_WPGRAPHQL_ENDPOINT=http://localhost:10175/graphql
+   ```
+
+   No quotes, no spaces, and **no literal `\n` at the end** — the file
+   must contain the variable itself, not a shell command that writes it.
+   A trailing `\n` becomes part of the URL, the fetch fails, and the
+   site silently serves demo data (see Fallback below).
+5. Restart the frontend so it re-reads env vars, clearing the cache if
+   the old page sticks:
+
+   ```bash
+   npm install
+   rm -rf .next
+   npm run dev    # http://localhost:3000
+   ```
+
+6. Prove it is really WordPress, not demo data (they look identical):
+   rename a course in wp-admin → Courses, wait ~60 seconds, refresh
+   localhost:3000 — the new title should appear. Rename it back the
+   same way.
+
+No import zip? Create a Local site manually, install the four plugins,
+add the mu-plugin to `wp-content/mu-plugins/`, set permalinks to
+Post name, and create the courses under Courses → Add New, filling the
+ACF fields listed above.
+
+### Option B — Production hosted WordPress (for the live site)
+
+Vercel cannot reach a laptop, so the live site needs WordPress hosted
+on a public URL — typically a dedicated subdomain that only serves as
+the CMS, e.g. `cms.example.com` (visitors never see it; they see the
+Next.js frontend).
+
+1. Create the subdomain (e.g. `cms.example.com`) with your host/DNS and
+   install WordPress there over HTTPS.
+2. Install and activate the four plugins: WPGraphQL, ACF,
+   WPGraphQL for ACF, Custom Post Type UI.
+3. Add `leap-cpd-headless.php` to `wp-content/mu-plugins/`.
+4. Set permalinks to Post name; confirm GraphQL allows logged-out
+   queries.
+5. Import/create the courses (Courses → Add New, or migrate the Local
+   site's content) and publish them. Set Settings → Reading to a static
+   page if you want the CMS root to show a simple landing page instead
+   of a blog index — optional for headless use.
+6. Verify with the curl command above against
+   `https://cms.example.com/graphql`.
+7. In Vercel → this project → Settings → Environment Variables
+   (Production), set:
+
+   ```bash
+   NEXT_PUBLIC_WPGRAPHQL_ENDPOINT=https://cms.example.com/graphql
+   SENDGRID_API_KEY=SG.…   # see Email sending below
+   ```
+
+8. Redeploy (env changes do not apply to existing deployments):
+   Deployments → ⋯ → Redeploy, or push a commit to `main` — the Vercel
+   project is Git-linked, so merges to `main` auto-deploy.
+9. Verify https://leap-cpd-hub.vercel.app shows the WordPress courses,
+   then edit a course title in the hosted wp-admin and confirm the live
+   site follows within ~60 seconds.
+
+Local and production can run side by side: `.env.local` points local
+dev at LocalWP, the Vercel env var points production at the hosted CMS.
+Vercel holds one endpoint value per environment, so a temporary Local
+**Live Link**/tunnel URL can be used for a short demo, but it dies when
+the laptop sleeps — hosted WordPress is the durable setup.
+
+### Demo-data fallback (by design)
+
+With the endpoint unset, unreachable, timing out (8s), erroring, or
+returning no courses, `fetchCourses()` serves the bundled demo courses
+in `lib/courses.ts` instead of failing. The site therefore always
+renders — but it also means a wrong endpoint looks like "nothing
+changed". When debugging, check in this order: (1) `.env.local` /
+Vercel env contains exactly the endpoint line (no `\n`, no quotes);
+(2) the curl test above returns courses from that exact URL;
+(3) the dev server was restarted after env changes (`rm -rf .next`
+if a stale page persists). Unsetting the endpoint in Vercel switches
+the live site back to demo data — a safe rollback.
+
+### How Marketing edits courses
+
+1. Log in to wp-admin (hosted CMS for production, LocalWP for local).
+2. **Courses** → click a course → edit title, excerpt (description),
+   and the ACF fields (hours, professionalism hours, format, date,
+   practice area, flagship) → **Update**. New course: Courses →
+   Add New, fill the same fields, **Publish**.
+3. Wait ~60 seconds and refresh the frontend — no deploy needed.
+   Unpublishing (draft) removes a course from the site on the next
+   revalidation.
+
+Layout, copy outside courses, and email templates are code changes in
+this repo, not wp-admin edits.
+
+### Email sending setup
+
+Real sending is wired in: `POST /api/send-email` sends the invite and
+registration-confirmation React Email templates through SendGrid (see
+"Email templates" below for detail). To enable it in any environment:
+
+1. In SendGrid, authenticate the sending domain (DKIM/SPF DNS records)
+   and verify the sender identity.
+2. Create a SendGrid API key with **Mail Send** permission only.
+3. Set it as a server-only env var — `SENDGRID_API_KEY` in Vercel
+   (Production) and/or `.env.local` for local testing. Never prefix it
+   with `NEXT_PUBLIC_` and never commit it.
+4. Redeploy / restart so the env var is picked up.
+
+Until the key is set, the route returns `503 not_configured` and the UI
+falls back to the mailto preview, so the site works either way.
+
+### Deployment (Vercel)
+
+Production is live at **https://leap-cpd-hub.vercel.app** and the
+Vercel project is Git-linked to this repository: merges/pushes to
+`main` auto-deploy to production. Environment variables
+(`NEXT_PUBLIC_WPGRAPHQL_ENDPOINT`, `SENDGRID_API_KEY`) are managed in
+Vercel → Settings → Environment Variables; after changing them,
+redeploy for the change to take effect.
 
 ## Run it
 
